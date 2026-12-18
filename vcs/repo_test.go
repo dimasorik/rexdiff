@@ -13,10 +13,10 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/rednafi/rexdiff/internal/proc"
-	"github.com/rednafi/rexdiff/internal/testgit"
-	"github.com/rednafi/rexdiff/internal/xctx"
-	"github.com/rednafi/rexdiff/vcs"
+	"github.com/dimasorik/rexreview/internal/proc"
+	"github.com/dimasorik/rexreview/internal/testgit"
+	"github.com/dimasorik/rexreview/internal/xctx"
+	"github.com/dimasorik/rexreview/vcs"
 )
 
 // testRepo has "init" on main and "b" on feat, which is checked out. It

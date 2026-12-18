@@ -20,9 +20,9 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"github.com/rednafi/rexdiff/internal/testgit"
-	"github.com/rednafi/rexdiff/internal/xctx"
-	"github.com/rednafi/rexdiff/update"
+	"github.com/dimasorik/rexreview/internal/testgit"
+	"github.com/dimasorik/rexreview/internal/xctx"
+	"github.com/dimasorik/rexreview/update"
 )
 
 func mkdir(t *testing.T, dir string) string {
@@ -36,7 +36,7 @@ func mkdir(t *testing.T, dir string) string {
 // newInstaller puts env after its defaults, so env can override them.
 func newInstaller(t *testing.T, latest, bin, stamped string, env ...string) *update.Installer {
 	t.Helper()
-	env = slices.Concat([]string{"REXDIFF_LATEST_URL=" + latest, "PATH=/usr/bin:/bin"}, env)
+	env = slices.Concat([]string{"REXREVIEW_LATEST_URL=" + latest, "PATH=/usr/bin:/bin"}, env)
 	u, ok := update.NewInstaller(env, bin, stamped)
 	if !ok {
 		t.Fatalf("NewInstaller(%q, %s, %s) = nil, false, want an Installer", env, bin, stamped)
@@ -59,9 +59,9 @@ func TestVersion(t *testing.T) {
 		}
 	}
 	tests := []struct{ bin, stamped string }{
-		{"/bin/rexdiff", ""},
-		{"/bin/rexdiff", "(devel)"},
-		{"/bin/rexdiff", "0.0.0-20261024-abcdef"},
+		{"/bin/rexreview", ""},
+		{"/bin/rexreview", "(devel)"},
+		{"/bin/rexreview", "0.0.0-20261024-abcdef"},
 		{"", "0.1.0"},
 	}
 	for _, tt := range tests {
@@ -108,7 +108,7 @@ func TestLatest(t *testing.T) {
 	for i, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			u := newInstaller(t, fmt.Sprint(base, "/", i), "/bin/rexdiff", tt.have)
+			u := newInstaller(t, fmt.Sprint(base, "/", i), "/bin/rexreview", tt.have)
 			r, newer, err := u.Latest(t.Context())
 			if tt.errText != "" {
 				if err == nil || !strings.Contains(err.Error(), tt.errText) {
@@ -127,18 +127,18 @@ func TestLatest(t *testing.T) {
 func TestInstallBrew(t *testing.T) {
 	t.Parallel()
 	// Install must prefer the brew next to the Caskroom, because Rex starts
-	// rexdiff with a PATH that does not include Homebrew.
+	// rexreview with a PATH that does not include Homebrew.
 	const logBrew = `echo "hints=$HOMEBREW_NO_ENV_HINTS ` +
 		`ni=$NONINTERACTIVE auto=$HOMEBREW_NO_AUTO_UPDATE ${0##*/} $*" ` +
 		`>> "${0%/*}/../calls"` + "\n"
 	const busy = "echo Updating Homebrew...\necho 'Error: another brew is running'\nexit 1\n"
 	const calls = "hints=1 ni=1 auto= brew update --quiet\n" +
-		"hints=1 ni=1 auto=1 brew upgrade --cask rexdiff\n"
+		"hints=1 ni=1 auto=1 brew upgrade --cask rexreview\n"
 	tests := []struct {
 		name    string
 		beside  bool // the brew is next to the Caskroom, not only in PATH
 		brew    string
-		version string // the version that the new rexdiff reports
+		version string // the version that the new rexreview reports
 		cancel  bool
 		calls   string // "" skips the check
 		errText string
@@ -155,7 +155,7 @@ func TestInstallBrew(t *testing.T) {
 		},
 		{
 			name: "old version", beside: true, brew: logBrew, version: "v0.1.0",
-			errText: "the update left rexdiff v0.1.0, not v0.2.0",
+			errText: "the update left rexreview v0.1.0, not v0.2.0",
 		},
 		// A cancel does not stop brew, because a half install can break
 		// the cask.
@@ -165,14 +165,14 @@ func TestInstallBrew(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			prefix := t.TempDir()
-			caskDir := mkdir(t, filepath.Join(prefix, "Caskroom", "rexdiff", "0.2.0"))
-			cask := testgit.Script(t, caskDir, "rexdiff", "echo "+tt.version+"\n")
+			caskDir := mkdir(t, filepath.Join(prefix, "Caskroom", "rexreview", "0.2.0"))
+			cask := testgit.Script(t, caskDir, "rexreview", "echo "+tt.version+"\n")
 			path := filepath.Join(prefix, "path")
 			if tt.beside {
 				path = filepath.Join(prefix, "bin")
 			}
 			testgit.Script(t, mkdir(t, path), "brew", tt.brew)
-			link := filepath.Join(mkdir(t, filepath.Join(prefix, "bin")), "rexdiff")
+			link := filepath.Join(mkdir(t, filepath.Join(prefix, "bin")), "rexreview")
 			if err := os.Symlink(cask, link); err != nil {
 				t.Fatal(err)
 			}
@@ -221,7 +221,7 @@ func archive(t *testing.T, content string) []byte {
 		}
 	}
 	add("README.md", "hi", 0o644)
-	add("rexdiff", content, 0o755)
+	add("rexreview", content, 0o755)
 	if err := tw.Close(); err != nil {
 		t.Fatal(err)
 	}
@@ -233,7 +233,7 @@ func archive(t *testing.T, content string) []byte {
 
 func TestDownload(t *testing.T) {
 	t.Parallel()
-	name := fmt.Sprintf("rexdiff-v0.2.0-%s-%s.tar.gz", runtime.GOOS, runtime.GOARCH)
+	name := fmt.Sprintf("rexreview-v0.2.0-%s-%s.tar.gz", runtime.GOOS, runtime.GOARCH)
 	newBin := "#!/bin/sh\necho v0.2.0\n"
 	good := archive(t, newBin)
 	sums := func(b []byte) string {
@@ -276,7 +276,7 @@ func TestDownload(t *testing.T) {
 	}{
 		{name: "good", dir: "good"},
 		{name: "tampered", dir: "bad", errText: "does not match its checksum"},
-		{name: "other version", dir: "stale", errText: "the update left rexdiff v0.1.9, not v0.2.0"},
+		{name: "other version", dir: "stale", errText: "the update left rexreview v0.1.9, not v0.2.0"},
 		{name: "too large", dir: "big", errText: "larger than"},
 		{name: "no archive", dir: "none", errText: "has no " + name},
 	}
@@ -286,8 +286,8 @@ func TestDownload(t *testing.T) {
 			dir := t.TempDir()
 			const oldBin = "echo v0.1.0\n"
 			realDir := mkdir(t, filepath.Join(dir, "real"))
-			target := testgit.Script(t, realDir, "rexdiff", oldBin)
-			link := filepath.Join(dir, "rexdiff")
+			target := testgit.Script(t, realDir, "rexreview", oldBin)
+			link := filepath.Join(dir, "rexreview")
 			if err := os.Symlink(target, link); err != nil {
 				t.Fatal(err)
 			}
@@ -320,7 +320,7 @@ func TestDownload(t *testing.T) {
 				t.Fatal(err)
 			}
 			if len(entries) != 1 {
-				t.Errorf("the directory has %d files, want only rexdiff", len(entries))
+				t.Errorf("the directory has %d files, want only rexreview", len(entries))
 			}
 		})
 	}

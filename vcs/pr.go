@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/rednafi/rexdiff/internal/termtext"
+	"github.com/dimasorik/rexreview/internal/termtext"
 )
 
 var (

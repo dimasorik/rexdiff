@@ -15,7 +15,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/rednafi/rexdiff/internal/proc"
+	"github.com/dimasorik/rexreview/internal/proc"
 )
 
 // Commit is a commit in the history of HEAD.
@@ -323,8 +323,8 @@ func readStart(r *bufio.Reader, n int) (string, error) {
 
 // Refs under refs/worktree/ are separate for each worktree.
 const (
-	baseRef = "refs/worktree/rexdiff/base-pick"
-	turnRef = "refs/worktree/rexdiff/turn-base"
+	baseRef = "refs/worktree/rexreview/base-pick"
+	turnRef = "refs/worktree/rexreview/turn-base"
 )
 
 // SavedBase returns the base that [Repo.SaveBase] saved, or "" if invalid.

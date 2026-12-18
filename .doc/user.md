@@ -1,23 +1,22 @@
 # User guide
 
-rexdiff shows the changes of a coding agent in a Rex pane beside the agent. You comment
+rexreview shows the changes of a coding agent in a Rex pane beside the agent. You comment
 on lines and send the comments to the agent.
 
 ## 1. Install
 
+You need Go at the version in `go.mod`.
+
 ```sh
-brew tap rednafi/rexdiff https://github.com/rednafi/rexdiff
-brew trust rednafi/rexdiff
-brew install --cask rexdiff
-rexdiff install
+go install github.com/dimasorik/rexreview/cmd/rexreview@latest
+rexreview install
 ```
 
-With Go, use `go install github.com/rednafi/rexdiff/cmd/rexdiff@latest`, then run
-`rexdiff install`.
+If rexdiff is installed too, run `rexdiff uninstall` first: both use Shift+Cmd+R.
 
-## 2. Open rexdiff
+## 2. Open rexreview
 
-Focus the pane of the agent and press Shift+Cmd+R. Press it again to close rexdiff.
+Focus the pane of the agent and press Shift+Cmd+R. Press it again to close rexreview.
 
 ![The Changes tab](../.asset/changes.png)
 
@@ -37,13 +36,13 @@ The diff is on the left. The changed files are on the right.
 - Without wrap, Shift and the mouse wheel scroll sideways. So does a sideways swipe.
 - Drag the line between the diff and the file list to resize the list.
 
-rexdiff reloads when a file changes.
+rexreview reloads when a file changes.
 
 Some files show a note instead of the diff:
 
 - A binary file shows `binary file`.
 - A file over 2 MB or 50,000 lines shows `file too large to show`.
-- If more than 20,000 files change, rexdiff shows only their number.
+- If more than 20,000 files change, rexreview shows only their number.
 - A Markdown file over 512 KB shows as source.
 
 ## 4. Pick what to compare
@@ -57,7 +56,7 @@ Press `B` to pick the base branch, and `G` to pick the commits.
 
 In a repository with submodules, press `R` to review another one. The list shows the
 outermost repository and each checked-out submodule, with the ones that have changes
-first. rexdiff then starts again in the one you pick. Send or delete your comments
+first. rexreview then starts again in the one you pick. Send or delete your comments
 first, because they belong to the current repository. An agent that works in a parent
 repository counts as an agent of its submodules, so the last-turn scope and `s` still
 find it.
@@ -90,7 +89,7 @@ The comment shows under its code.
 
 ## 8. Send the review
 
-Press `s`. rexdiff pastes the review into the input box of the agent. You press Enter.
+Press `s`. rexreview pastes the review into the input box of the agent. You press Enter.
 If there are two or more agents, pick one with the arrow keys or a digit, then press
 Enter.
 
@@ -121,7 +120,7 @@ gh, glab, or az.
 
 ## 12. Change the settings
 
-The settings are in `~/.config/rex/rexdiff.lua`:
+The settings are in `~/.config/rex/rexreview.lua`:
 
 ```lua
 local settings = {
@@ -140,9 +139,9 @@ The other settings are as in
 - `layout`, `placement`, and `direction` are its `diff_view`, `toggle_placement`,
   and `toggle_direction`.
 - `file_list` is its `navigator_position`.
-- rexdiff adds `key`, `file_list_width`, `diff_signs`, and `focus_agent_after_send`.
-- rexdiff adds the `focus` key action.
-- rexdiff has no `theme` and no `auto_open`.
+- rexreview adds `key`, `file_list_width`, `diff_signs`, and `focus_agent_after_send`.
+- rexreview adds the `focus` key action.
+- rexreview has no `theme` and no `auto_open`.
 
 After a change, run `rex config reload`.
 
@@ -151,5 +150,5 @@ Press `?` to see all the keys.
 ![All keys](../.asset/help.png)
 
 Press `U` to update when the bottom line shows a new version. Press `q` to quit. If
-there are unsent comments, rexdiff asks first. Press `Q` to quit and drop them.
-`rexdiff uninstall` removes rexdiff from Rex.
+there are unsent comments, rexreview asks first. Press `Q` to quit and drop them.
+`rexreview uninstall` removes rexreview from Rex.

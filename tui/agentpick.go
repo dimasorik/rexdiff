@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/rednafi/rexdiff/rex"
+	"github.com/dimasorik/rexreview/rex"
 )
 
 func (m *model) openAgentPicker(agents []rex.Agent) {

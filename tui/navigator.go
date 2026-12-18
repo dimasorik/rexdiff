@@ -4,8 +4,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/rednafi/rexdiff/internal/tree"
-	"github.com/rednafi/rexdiff/vcs"
+	"github.com/dimasorik/rexreview/internal/tree"
+	"github.com/dimasorik/rexreview/vcs"
 )
 
 type navigator struct {

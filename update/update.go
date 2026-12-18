@@ -1,4 +1,4 @@
-// Package update finds and installs a newer release of rexdiff.
+// Package update finds and installs a newer release of rexreview.
 // net/http reads proxy variables from the process environment.
 package update
 
@@ -25,14 +25,14 @@ import (
 	"strings"
 	"time"
 
-	"github.com/rednafi/rexdiff/internal/proc"
-	"github.com/rednafi/rexdiff/internal/xctx"
+	"github.com/dimasorik/rexreview/internal/proc"
+	"github.com/dimasorik/rexreview/internal/xctx"
 )
 
-// latestURL can be overridden with REXDIFF_LATEST_URL.
-const latestURL = "https://api.github.com/repos/rednafi/rexdiff/releases/latest"
+// latestURL can be overridden with REXREVIEW_LATEST_URL.
+const latestURL = "https://api.github.com/repos/dimasorik/rexreview/releases/latest"
 
-const modulePath = "github.com/rednafi/rexdiff/cmd/rexdiff"
+const modulePath = "github.com/dimasorik/rexreview/cmd/rexreview"
 
 // Sizes are in bytes.
 const (
@@ -51,7 +51,7 @@ const (
 	methodDownload method = "download"
 )
 
-// Release is a rexdiff release on GitHub. Only a Release from
+// Release is a rexreview release on GitHub. Only a Release from
 // [Installer.Latest] can install by download.
 type Release struct {
 	Tag    string
@@ -63,7 +63,7 @@ type asset struct {
 	URL  string `json:"browser_download_url"`
 }
 
-// Installer installs releases of rexdiff. Use [NewInstaller] to create one.
+// Installer installs releases of rexreview. Use [NewInstaller] to create one.
 type Installer struct {
 	bin       string // the path that the user runs, possibly a symlink
 	version   string
@@ -87,7 +87,7 @@ func Version(stamped string) string {
 	return ""
 }
 
-// NewInstaller returns false if rexdiff cannot update itself. stamped is as
+// NewInstaller returns false if rexreview cannot update itself. stamped is as
 // for [Version].
 func NewInstaller(env []string, bin, stamped string) (*Installer, bool) {
 	version := Version(stamped)
@@ -99,7 +99,7 @@ func NewInstaller(env []string, bin, stamped string) (*Installer, bool) {
 		version:   version,
 		method:    methodDownload,
 		env:       env,
-		latestURL: cmp.Or(proc.Getenv(env, "REXDIFF_LATEST_URL"), latestURL),
+		latestURL: cmp.Or(proc.Getenv(env, "REXREVIEW_LATEST_URL"), latestURL),
 	}
 	target, err := filepath.EvalSymlinks(bin)
 	caskroom := string(filepath.Separator) + "Caskroom" + string(filepath.Separator)
@@ -148,7 +148,7 @@ func (in *Installer) Install(ctx context.Context, r Release) error {
 		// new release. Update first, then stop upgrade from updating again.
 		if _, err = in.run(ctx, env, in.brew, "update", "--quiet"); err == nil {
 			env = append(env, "HOMEBREW_NO_AUTO_UPDATE=1")
-			_, err = in.run(ctx, env, in.brew, "upgrade", "--cask", "rexdiff")
+			_, err = in.run(ctx, env, in.brew, "upgrade", "--cask", "rexreview")
 		}
 	case methodGo:
 		env := []string{"GOBIN=" + filepath.Dir(in.bin)}
@@ -173,7 +173,7 @@ func (in *Installer) verifyVersion(ctx context.Context, bin, tag string) error {
 		return fmt.Errorf("check the new version: %w", err)
 	}
 	if got := strings.TrimSpace(string(out)); got != tag {
-		return fmt.Errorf("the update left rexdiff %s, not %s", cmp.Or(got, "of no version"), tag)
+		return fmt.Errorf("the update left rexreview %s, not %s", cmp.Or(got, "of no version"), tag)
 	}
 	return nil
 }
@@ -205,7 +205,7 @@ func tool(name string, dirs ...string) string {
 
 // download replaces the file that in.bin links to, not the link.
 func (in *Installer) download(ctx context.Context, r Release) error {
-	name := fmt.Sprintf("rexdiff-%s-%s-%s.tar.gz", r.Tag, runtime.GOOS, runtime.GOARCH)
+	name := fmt.Sprintf("rexreview-%s-%s-%s.tar.gz", r.Tag, runtime.GOOS, runtime.GOARCH)
 	archiveURL, sumsURL := assetURL(r, name), assetURL(r, "sha256sums.txt")
 	if archiveURL == "" || sumsURL == "" {
 		return fmt.Errorf("release %s has no %s or sha256sums.txt", r.Tag, name)
@@ -263,18 +263,18 @@ func binaryOf(archive []byte) ([]byte, error) {
 	for {
 		h, err := tr.Next()
 		if errors.Is(err, io.EOF) {
-			return nil, errors.New("the archive has no rexdiff")
+			return nil, errors.New("the archive has no rexreview")
 		}
 		if err != nil {
 			return nil, err
 		}
-		if h.Typeflag == tar.TypeReg && filepath.Base(h.Name) == "rexdiff" {
+		if h.Typeflag == tar.TypeReg && filepath.Base(h.Name) == "rexreview" {
 			b, err := io.ReadAll(io.LimitReader(tr, maxBinary+1))
 			if err != nil {
 				return nil, err
 			}
 			if len(b) > maxBinary {
-				return nil, fmt.Errorf("rexdiff is larger than %d bytes", maxBinary)
+				return nil, fmt.Errorf("rexreview is larger than %d bytes", maxBinary)
 			}
 			return b, nil
 		}
@@ -284,7 +284,7 @@ func binaryOf(archive []byte) ([]byte, error) {
 // replaceFile uses one rename, so path is never half written. If check
 // fails on the new file, path does not change.
 func replaceFile(path string, content []byte, check func(tmp string) error) error {
-	tmp, err := os.CreateTemp(filepath.Dir(path), ".rexdiff-update-*")
+	tmp, err := os.CreateTemp(filepath.Dir(path), ".rexreview-update-*")
 	if err != nil {
 		return err
 	}

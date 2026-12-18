@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/rednafi/rexdiff/internal/proc"
-	"github.com/rednafi/rexdiff/internal/xctx"
+	"github.com/dimasorik/rexreview/internal/proc"
+	"github.com/dimasorik/rexreview/internal/xctx"
 )
 
 var shEnv = []string{"PATH=/usr/bin:/bin"}

@@ -4,11 +4,11 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/rednafi/rexdiff/internal/testgit"
+	"github.com/dimasorik/rexreview/internal/testgit"
 )
 
-// TestRepoPick starts rexdiff in a superproject, picks its submodule, and
-// checks that rexdiff restarts on the submodule's changes.
+// TestRepoPick starts rexreview in a superproject, picks its submodule, and
+// checks that rexreview restarts on the submodule's changes.
 func TestRepoPick(t *testing.T) {
 	t.Parallel()
 	tmp, err := filepath.EvalSymlinks(t.TempDir())

@@ -32,7 +32,7 @@ func release(t *testing.T, tag, bin string, tampered bool) string {
 	var b bytes.Buffer
 	gz := gzip.NewWriter(&b)
 	tw := tar.NewWriter(gz)
-	hdr := &tar.Header{Name: "rexdiff", Mode: 0o755, Size: int64(len(binData)), Typeflag: tar.TypeReg}
+	hdr := &tar.Header{Name: "rexreview", Mode: 0o755, Size: int64(len(binData)), Typeflag: tar.TypeReg}
 	if err := tw.WriteHeader(hdr); err != nil {
 		t.Fatal(err)
 	}
@@ -45,7 +45,7 @@ func release(t *testing.T, tag, bin string, tampered bool) string {
 	if err := gz.Close(); err != nil {
 		t.Fatal(err)
 	}
-	name := "rexdiff-" + tag + "-" + runtime.GOOS + "-" + runtime.GOARCH + ".tar.gz"
+	name := "rexreview-" + tag + "-" + runtime.GOOS + "-" + runtime.GOARCH + ".tar.gz"
 	archive := b.Bytes()
 	sum := sha256.Sum256(archive)
 	if tampered {
@@ -75,22 +75,22 @@ func TestUpdate(t *testing.T) {
 		t.Fatal(err)
 	}
 	latest := release(t, "v0.2.0", next, false)
-	tm := start(t, newRepo(t), opts{bin: bin, env: []string{"REXDIFF_LATEST_URL=" + latest}})
-	tm.waitFor("rexdiff v0.2.0 is out: press U or click here to update")
+	tm := start(t, newRepo(t), opts{bin: bin, env: []string{"REXREVIEW_LATEST_URL=" + latest}})
+	tm.waitFor("rexreview v0.2.0 is out: press U or click here to update")
 	comment(tm, "hi")
 	tm.keys("U")
-	// The new rexdiff is the latest version, so it offers no update. It
+	// The new rexreview is the latest version, so it offers no update. It
 	// shows the comment, but not the flash message from the old process.
 	tm.waitUntil(func(s string) bool {
 		return strings.Contains(s, "💬 hi") && !hasAny(s, "is out", "updating", "comment added")
-	}, "show the comment in the new rexdiff")
+	}, "show the comment in the new rexreview")
 	out, err := exec.CommandContext(t.Context(), bin, "-version").Output()
 	if got := strings.TrimSpace(string(out)); err != nil || got != "v0.2.0" {
-		t.Errorf("rexdiff -version = %q (%v), want v0.2.0", got, err)
+		t.Errorf("rexreview -version = %q (%v), want v0.2.0", got, err)
 	}
 }
 
-// TestUpdateBadChecksum checks that rexdiff keeps running. The tests of
+// TestUpdateBadChecksum checks that rexreview keeps running. The tests of
 // update check that the binary stays the same.
 func TestUpdateBadChecksum(t *testing.T) {
 	bin, err := build(t.Context(), t.TempDir(), "0.1.0")
@@ -98,8 +98,8 @@ func TestUpdateBadChecksum(t *testing.T) {
 		t.Fatal(err)
 	}
 	latest := release(t, "v0.2.0", bin, true)
-	tm := start(t, newRepo(t), opts{bin: bin, env: []string{"REXDIFF_LATEST_URL=" + latest}})
-	tm.waitFor("rexdiff v0.2.0 is out")
+	tm := start(t, newRepo(t), opts{bin: bin, env: []string{"REXREVIEW_LATEST_URL=" + latest}})
+	tm.waitFor("rexreview v0.2.0 is out")
 	tm.keys("U")
 	tm.waitFor("update failed", "does not match its checksum")
 	tm.keys("2")
@@ -130,7 +130,7 @@ func headState(t *testing.T, xoff int, hidden, focus bool) string {
 func TestResumeState(t *testing.T) {
 	t.Run("shown", func(t *testing.T) {
 		path := headState(t, 0, false, true)
-		tm := start(t, newRepo(t), opts{width: 160, env: []string{"REXDIFF_RESUME=" + path}})
+		tm := start(t, newRepo(t), opts{width: 160, env: []string{"REXREVIEW_RESUME=" + path}})
 		s := tm.waitFor("long.txt  +2 -2", "line 20", "💬 kept", "●1")
 		if strings.Contains(s, "unmodified lines") {
 			t.Errorf("the fold of the state is not expanded. The screen shows:\n%s", s)
@@ -147,7 +147,7 @@ func TestResumeState(t *testing.T) {
 	})
 	t.Run("scrolled and hidden", func(t *testing.T) {
 		path := headState(t, 3, true, false)
-		tm := start(t, newRepo(t), opts{width: 160, env: []string{"REXDIFF_RESUME=" + path}})
+		tm := start(t, newRepo(t), opts{width: 160, env: []string{"REXREVIEW_RESUME=" + path}})
 		s := tm.waitFor("long.txt  +2 -2", "e 20", "💬 kept")
 		if hasAny(s, "Changes (2)", "line 20") {
 			t.Errorf("the file list shows, or the lines do not scroll sideways. The screen shows:\n%s", s)

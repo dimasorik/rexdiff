@@ -9,7 +9,7 @@ import (
 
 	"github.com/rogpeppe/go-internal/testscript"
 
-	"github.com/rednafi/rexdiff/internal/testgit"
+	"github.com/dimasorik/rexreview/internal/testgit"
 )
 
 const fakeRexCLI = `#!/bin/sh
@@ -20,10 +20,10 @@ echo 'config reloaded'
 
 // TestScripts runs testdata/script with a fake rex. The fake rex appends
 // its arguments to $WORK/rex.log. It fails if $REX_FAIL is set. If
-// REXDIFF_REX names a real rex, $REALREX is set and [realrex] is true.
+// REXREVIEW_REX names a real rex, $REALREX is set and [realrex] is true.
 func TestScripts(t *testing.T) {
 	bin := filepath.Dir(binary(t))
-	realRex := os.Getenv("REXDIFF_REX")
+	realRex := os.Getenv("REXREVIEW_REX")
 	hasRex := realRex != ""
 	testscript.Run(t, testscript.Params{
 		Dir:                 "testdata/script",
@@ -37,7 +37,7 @@ func TestScripts(t *testing.T) {
 			if err != nil {
 				return err
 			}
-			// Use $WORK as $HOME too, so rexdiff and git see none of the
+			// Use $WORK as $HOME too, so rexreview and git see none of the
 			// user's files.
 			env.Setenv("HOME", env.WorkDir)
 			env.Setenv("XDG_CONFIG_HOME", "")

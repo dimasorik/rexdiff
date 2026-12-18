@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/rednafi/rexdiff/internal/testgit"
+	"github.com/dimasorik/rexreview/internal/testgit"
 )
 
 func markdownRepo(t *testing.T, text string) string {

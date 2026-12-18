@@ -3,8 +3,8 @@ package diff_test
 import (
 	"testing"
 
-	"github.com/rednafi/rexdiff/diff"
-	"github.com/rednafi/rexdiff/internal/testgit"
+	"github.com/dimasorik/rexreview/diff"
+	"github.com/dimasorik/rexreview/internal/testgit"
 )
 
 func TestMain(m *testing.M) { testgit.Main(m) }

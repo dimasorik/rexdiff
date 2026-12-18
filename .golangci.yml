@@ -68,7 +68,7 @@ linters:
         - analyse
         - cancelled
     gosec:
-      # rexdiff runs git and rex, and reads and writes the user's files.
+      # rexreview runs git and rex, and reads and writes the user's files.
       excludes:
         - G204 # subprocess with a variable
         - G301 # directory permissions

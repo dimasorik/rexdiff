@@ -37,7 +37,7 @@ func CommandFor(s Sources, file string, line int) (Command, error) {
 	} else {
 		e := cmp.Or(strings.TrimSpace(s.Visual), strings.TrimSpace(s.Editor), strings.TrimSpace(s.Git))
 		if e == "" {
-			return Command{}, errors.New(`no editor: set "editor" in rexdiff.lua, $EDITOR, or git's core.editor`)
+			return Command{}, errors.New(`no editor: set "editor" in rexreview.lua, $EDITOR, or git's core.editor`)
 		}
 		c = fromEditor(e, file, line)
 	}

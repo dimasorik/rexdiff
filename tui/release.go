@@ -28,11 +28,11 @@ func (m *model) fetchRelease() tea.Cmd {
 func (m *model) releaseBadge() string {
 	switch m.updatePhase {
 	case updateRunning:
-		return fmt.Sprintf("updating rexdiff to %s…", m.release.Tag)
+		return fmt.Sprintf("updating rexreview to %s…", m.release.Tag)
 	case updateDone:
-		return fmt.Sprintf("rexdiff %s is installed. It starts when you are done", m.release.Tag)
+		return fmt.Sprintf("rexreview %s is installed. It starts when you are done", m.release.Tag)
 	}
-	return fmt.Sprintf("rexdiff %s is out: press %s or click here to update",
+	return fmt.Sprintf("rexreview %s is out: press %s or click here to update",
 		m.release.Tag, firstKey(m.keys.Update))
 }
 
@@ -54,7 +54,7 @@ func (m *model) onUpdated(msg updatedMsg) {
 	m.updatePhase = updateDone
 }
 
-// restartIfUpdated saves the resume state and reports whether rexdiff can
+// restartIfUpdated saves the resume state and reports whether rexreview can
 // quit to restart.
 func (m *model) restartIfUpdated(hasPending bool) bool {
 	if m.mode != modeNormal || hasPending || m.sends > 0 {
@@ -64,7 +64,7 @@ func (m *model) restartIfUpdated(hasPending bool) bool {
 	if err != nil {
 		m.updatePhase, m.release = updateIdle, nil
 		m.flash("updated, but the save of your comments failed: " + err.Error() +
-			". Open rexdiff again for the new version")
+			". Open rexreview again for the new version")
 		return false
 	}
 	m.resumePath = path

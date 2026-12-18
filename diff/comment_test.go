@@ -9,9 +9,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/rednafi/rexdiff/diff"
-	"github.com/rednafi/rexdiff/internal/proc"
-	"github.com/rednafi/rexdiff/internal/testgit"
+	"github.com/dimasorik/rexreview/diff"
+	"github.com/dimasorik/rexreview/internal/proc"
+	"github.com/dimasorik/rexreview/internal/testgit"
 )
 
 func comment(path string, side diff.Side, oldText, newText, text string) diff.Comment {
@@ -243,7 +243,7 @@ func TestCommentMoved(t *testing.T) {
 	}
 }
 
-// TestCommentsJSON also reads a file from an older rexdiff. That file has a
+// TestCommentsJSON also reads a file from an older rexreview. That file has a
 // stale field and no anchor.
 func TestCommentsJSON(t *testing.T) {
 	t.Parallel()

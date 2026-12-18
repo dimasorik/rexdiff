@@ -1,14 +1,14 @@
--- Installed by "rexdiff install". Remove with "rexdiff uninstall".
+-- Installed by "rexreview install". Remove with "rexreview uninstall".
 --
--- The settings of rexdiff. Edit them, then run "rex config reload". The
--- README of rexdiff lists them. Install and upgrades keep this part.
+-- The settings of rexreview. Edit them, then run "rex config reload". The
+-- README of rexreview lists them. Install and upgrades keep this part.
 local settings = {
   -- key = "shift+cmd+r", -- the key of the toggle, or false for none
   -- placement = "split", -- split, zoomed, tab, or overlay
   -- layout = "split",
 }
 
--- rexdiff code below. Install and upgrades replace it. Do not edit this line.
+-- rexreview code below. Install and upgrades replace it. Do not edit this line.
 local BIN = "{{BIN}}"
 local PLACEMENTS = { split = true, zoomed = true, tab = true, overlay = true }
 local TERM = "com.superlogical.terminal"
@@ -25,13 +25,13 @@ local function call(method, id)
   return must(rex.block.call(TERM, method, { block_id = id }))
 end
 
--- runs_rexdiff returns true if the terminal block id runs rexdiff. rexdiff
--- reports app=rexdiff to Rex with OSC 7501. Rex keeps an idle status after
+-- runs_rexreview returns true if the terminal block id runs rexreview. rexreview
+-- reports app=rexreview to Rex with OSC 7501. Rex keeps an idle status after
 -- its program stops, so the block counts only while the process that
 -- reported the status is in the foreground.
-local function runs_rexdiff(id)
+local function runs_rexreview(id)
   for _, r in ipairs(call("program_status", id).records or {}) do
-    if r.app == "rexdiff" and r.owner then
+    if r.app == "rexreview" and r.owner then
       local fg = call("process", id).foreground
       return fg ~= nil and fg.pid == r.owner.pid
     end
@@ -39,19 +39,19 @@ local function runs_rexdiff(id)
   return false
 end
 
--- reviewers returns the IDs of the blocks in the session that run rexdiff.
+-- reviewers returns the IDs of the blocks in the session that run rexreview.
 local function reviewers()
   local ids = {}
   for _, b in ipairs(must(rex.session.list_blocks{}).blocks or {}) do
-    if b.creator_name == TERM and runs_rexdiff(b.block_id) then
+    if b.creator_name == TERM and runs_rexreview(b.block_id) then
       table.insert(ids, b.block_id)
     end
   end
   return ids
 end
 
--- check fails the action if rexdiff does not accept config, the settings
--- as a JSON object. Here the user sees the error. If rexdiff stops at once
+-- check fails the action if rexreview does not accept config, the settings
+-- as a JSON object. Here the user sees the error. If rexreview stops at once
 -- in a new pane, the pane closes and the error is lost.
 local function check(config)
   local r, err = rex.exec({ BIN, "--check", "--config", config })
@@ -59,15 +59,15 @@ local function check(config)
   if not r.ok then error((r.stderr:gsub("%s+$", "")), 0) end
 end
 
--- open_rexdiff opens rexdiff at placement, beside the agent in ctx, with
--- the settings in config. rexdiff starts in the current directory of the
--- agent. The rex package of rexdiff finds the directory the same way.
-local function open_rexdiff(ctx, placement, config)
+-- open_rexreview opens rexreview at placement, beside the agent in ctx, with
+-- the settings in config. rexreview starts in the current directory of the
+-- agent. The rex package of rexreview finds the directory the same way.
+local function open_rexreview(ctx, placement, config)
   local p = call("process", ctx.block_id)
   local cwd = (p.foreground or {}).cwd or (p.child or {}).cwd
   local node = rex.layout.block{
     flavor = TERM .. ".shell",
-    label = "rexdiff",
+    label = "rexreview",
     options = {
       command = { BIN, "--agent", ctx.block_id, "--config", config },
       cwd = cwd,
@@ -75,7 +75,7 @@ local function open_rexdiff(ctx, placement, config)
     },
   }
   if placement == "tab" then
-    return must(rex.session.new_window{ window_label = "rexdiff", layout = node })
+    return must(rex.session.new_window{ window_label = "rexreview", layout = node })
   elseif placement == "overlay" then
     return must(rex.session.new_layer{
       bounds = { 0.04, 0.04, 0.92, 0.92 },
@@ -97,10 +97,10 @@ local function open_rexdiff(ctx, placement, config)
   return s
 end
 
--- The key and the placement are for Rex. rexdiff gets the other settings
+-- The key and the placement are for Rex. rexreview gets the other settings
 -- as JSON.
 if type(settings) ~= "table" then
-  error("rexdiff.lua: settings must be a table, as in: local settings = { }", 0)
+  error("rexreview.lua: settings must be a table, as in: local settings = { }", 0)
 end
 local opts = {}
 for k, v in pairs(settings) do opts[k] = v end
@@ -111,10 +111,10 @@ opts.key, opts.placement = nil, nil
 local config, encode_err = rex.json.encode(opts)
 
 rex.action{
-  name = "rexdiff_toggle",
-  title = "Toggle rexdiff",
+  name = "rexreview_toggle",
+  title = "Toggle rexreview",
   description = "Review the agent's changes beside it and send comments back",
-  category = "rexdiff",
+  category = "rexreview",
   keywords = "diff review git comments agent",
   args = { placement = "string?" }, -- split, zoomed, tab, or overlay
   run = function(ctx, args)
@@ -125,9 +125,9 @@ rex.action{
     end
     local open = reviewers()
     if #open == 0 then
-      if config == nil then error("rexdiff settings: " .. encode_err, 0) end
+      if config == nil then error("rexreview settings: " .. encode_err, 0) end
       check(config)
-      return open_rexdiff(ctx, placement, config)
+      return open_rexreview(ctx, placement, config)
     end
     for _, id in ipairs(open) do
       must(rex.call("block.close", { session_id = ctx.session_id, block_id = id }))
@@ -135,4 +135,4 @@ rex.action{
     return { closed = open }
   end,
 }
-if key then rex.bind(key, "rexdiff_toggle") end
+if key then rex.bind(key, "rexreview_toggle") end

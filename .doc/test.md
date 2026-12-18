@@ -1,8 +1,8 @@
 # Tests
 
-![How rexdiff is tested](../.asset/test.svg)
+![How rexreview is tested](../.asset/test.svg)
 
-rexdiff has library tests and black-box tests.
+rexreview has library tests and black-box tests.
 
 ## Library tests
 
@@ -26,13 +26,13 @@ rexdiff has library tests and black-box tests.
   testscript.
 - Shell scripts stand in for rex, gh, the clipboard, and the editors. The fake rex
   prints output recorded from a real Rex.
-- `test/e2e.sh` runs rexdiff in a real Rex, one step at a time. It walks through the user
+- `test/e2e.sh` runs rexreview in a real Rex, one step at a time. It walks through the user
   guide, hostile file names, tiny and huge blocks, boxes open while the block resizes, and
   a long review. Each step waits until the screen shows a whole frame. The script also
   checks that rex still prints JSON in the shapes that the fake rex records. Run it with
-  `REXDIFF_REX=$(which rex) test/e2e.sh`.
+  `REXREVIEW_REX=$(which rex) test/e2e.sh`.
 - The black-box tests run one at a time, because each one is a real program in a
   terminal.
 - The perf tests in `test/perf_test.go` time the program on large repositories. They run
-  only if `REXDIFF_PERF` names a directory for the repositories. The libraries have Go
+  only if `REXREVIEW_PERF` names a directory for the repositories. The libraries have Go
   benchmarks: `go test -bench . ./diff ./vcs ./internal/tree`.

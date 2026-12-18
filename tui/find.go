@@ -10,8 +10,8 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/rednafi/rexdiff/diff"
-	"github.com/rednafi/rexdiff/internal/search"
+	"github.com/dimasorik/rexreview/diff"
+	"github.com/dimasorik/rexreview/internal/search"
 )
 
 const maxFindQuery = 256

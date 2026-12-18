@@ -14,10 +14,10 @@ import (
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/rednafi/rexdiff/diff"
-	"github.com/rednafi/rexdiff/internal/termtext"
-	"github.com/rednafi/rexdiff/internal/tree"
-	"github.com/rednafi/rexdiff/vcs"
+	"github.com/dimasorik/rexreview/diff"
+	"github.com/dimasorik/rexreview/internal/termtext"
+	"github.com/dimasorik/rexreview/internal/tree"
+	"github.com/dimasorik/rexreview/vcs"
 )
 
 // The colors are ANSI palette indexes, so they follow the terminal theme.

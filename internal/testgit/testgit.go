@@ -12,7 +12,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/rednafi/rexdiff/internal/proc"
+	"github.com/dimasorik/rexreview/internal/proc"
 )
 
 var (

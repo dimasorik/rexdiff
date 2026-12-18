@@ -4,7 +4,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/rednafi/rexdiff/internal/testgit"
+	"github.com/dimasorik/rexreview/internal/testgit"
 )
 
 // newWorkspace makes top with the submodules a and b, and c inside a.

@@ -4,7 +4,7 @@ import (
 	"os/exec"
 	"testing"
 
-	"github.com/rednafi/rexdiff/internal/editor"
+	"github.com/dimasorik/rexreview/internal/editor"
 )
 
 func TestCommands(t *testing.T) {
@@ -114,7 +114,7 @@ func TestCommandForOrder(t *testing.T) {
 				tt.template, tt.visual, tt.env, tt.git, got.Program, err, tt.want)
 		}
 	}
-	const noEditor = `no editor: set "editor" in rexdiff.lua, $EDITOR, or git's core.editor`
+	const noEditor = `no editor: set "editor" in rexreview.lua, $EDITOR, or git's core.editor`
 	if _, err := editor.CommandFor(editor.Sources{Visual: " ", Git: "\n"}, "/a", 1); err == nil || err.Error() != noEditor {
 		t.Errorf("CommandFor with no editor: error = %v, want %q", err, noEditor)
 	}

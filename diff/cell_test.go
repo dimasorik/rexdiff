@@ -6,7 +6,7 @@ import (
 
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/rednafi/rexdiff/diff"
+	"github.com/dimasorik/rexreview/diff"
 )
 
 func screenRune(plain string, x int) (rune, bool) {

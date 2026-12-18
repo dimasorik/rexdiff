@@ -1,4 +1,4 @@
-module github.com/rednafi/rexdiff
+module github.com/dimasorik/rexreview
 
 go 1.27.4
 

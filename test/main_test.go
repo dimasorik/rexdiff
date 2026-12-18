@@ -5,17 +5,17 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/rednafi/rexdiff/internal/testgit"
+	"github.com/dimasorik/rexreview/internal/testgit"
 )
 
 var (
 	buildDir string
-	homeDir  string // an empty directory that rexdiff uses as HOME
+	homeDir  string // an empty directory that rexreview uses as HOME
 )
 
 func TestMain(m *testing.M) {
 	var err error
-	if buildDir, err = os.MkdirTemp("", "rexdiff-test"); err != nil {
+	if buildDir, err = os.MkdirTemp("", "rexreview-test"); err != nil {
 		panic(err)
 	}
 	defer func() { _ = os.RemoveAll(buildDir) }()

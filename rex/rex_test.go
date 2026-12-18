@@ -16,9 +16,9 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/rednafi/rexdiff/internal/testgit"
-	"github.com/rednafi/rexdiff/internal/xctx"
-	"github.com/rednafi/rexdiff/rex"
+	"github.com/dimasorik/rexreview/internal/testgit"
+	"github.com/dimasorik/rexreview/internal/xctx"
+	"github.com/dimasorik/rexreview/rex"
 )
 
 func client(t *testing.T, body string) (*rex.Client, string) {
@@ -44,7 +44,7 @@ func fakeRex(t *testing.T) (*rex.Client, string) {
 case "$*" in
 "api call -s S session.list_blocks {}")
   echo '{"blocks":[
-    {"block_id":"block:self","label":"rexdiff","window_id":"w1",
+    {"block_id":"block:self","label":"rexreview","window_id":"w1",
      "creator_name":"com.superlogical.terminal"},
     {"block_id":"block:pi","label":"agent","window_id":"w1",
      "creator_name":"com.superlogical.terminal"},

@@ -8,5 +8,5 @@ Parts of `internal/diffview` derive from charmbracelet/crush.
 - Derived files: `view.go`, `render.go`, `highlight.go`, `style.go`, `split.go`, and
   `text.go`. Each one has a notice in its header comment. `fold.go` is not derived.
 
-The code is now rexdiff's. It changes as rexdiff needs, and this file does not record
+The code is now rexreview's. It changes as rexreview needs, and this file does not record
 each change.

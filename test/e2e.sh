@@ -1,29 +1,29 @@
 #!/bin/sh
-# e2e.sh runs the rexdiff of this tree in a real Rex. It walks through each
+# e2e.sh runs the rexreview of this tree in a real Rex. It walks through each
 # feature of .doc/user.md, then through the edge cases.
 #
-#	REXDIFF_REX=$(which rex) test/e2e.sh
+#	REXREVIEW_REX=$(which rex) test/e2e.sh
 #
 # It needs a running Rex server, go, git and jq. It kills only its own
-# session. REXDIFF_E2E_KEEP=1 keeps the files, such as the debug log.
+# session. REXREVIEW_E2E_KEEP=1 keeps the files, such as the debug log.
 #
 # The install, the toggle key and U change the Rex config or need a
 # release. So the Go tests in test/ cover them.
 set -eu
 
-: "${REXDIFF_REX:?set REXDIFF_REX to the path of rex}"
+: "${REXREVIEW_REX:?set REXREVIEW_REX to the path of rex}"
 root=$(cd "$(dirname "$0")/.." && pwd)
-work=$(mktemp -d "${TMPDIR:-/tmp}/rexdiff-e2e.XXXXXX")
+work=$(mktemp -d "${TMPDIR:-/tmp}/rexreview-e2e.XXXXXX")
 work=$(cd "$work" && pwd -P) # without links, the paths match what git reports
-session=rexdiff-e2e-$$
+session=rexreview-e2e-$$
 wait_seconds=20
 
-rex() { "$REXDIFF_REX" --autostart=false "$@"; }
+rex() { "$REXREVIEW_REX" --autostart=false "$@"; }
 
 cleanup() {
 	if [ -n "${events_pid:-}" ]; then kill "$events_pid" 2>/dev/null || true; fi
 	rex kill "$session" > /dev/null 2>&1 || true
-	if [ -n "${REXDIFF_E2E_KEEP:-}" ]; then echo "kept $work"; else rm -rf "$work"; fi
+	if [ -n "${REXREVIEW_E2E_KEEP:-}" ]; then echo "kept $work"; else rm -rf "$work"; fi
 }
 trap cleanup EXIT
 trap 'exit 1' HUP INT TERM
@@ -61,9 +61,9 @@ export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER
 # numbered WORD FIRST LAST
 numbered() { awk -v w="$1" -v a="$2" -v b="$3" 'BEGIN { for (i = a; i <= b; i++) print w, i }'; }
 
-step "build rexdiff"
-bin=$work/rexdiff
-(cd "$root" && go build -buildvcs=false -o "$bin" ./cmd/rexdiff) || fail "go build failed"
+step "build rexreview"
+bin=$work/rexreview
+(cd "$root" && go build -buildvcs=false -o "$bin" ./cmd/rexreview) || fail "go build failed"
 
 step "write the fake tools"
 mkdir -p "$work/tools" "$work/home"
@@ -163,7 +163,7 @@ rex block call -s "$session" -b "$agent" process | same_shape process.json
 has_status() { rex block call -s "$session" -b "$agent" program_status | jq -e '.records[0]' > /dev/null; }
 poll "the agent reports no status" has_status
 rex block call -s "$session" -b "$agent" program_status | same_shape status.json
-"$REXDIFF_REX" --autostart=false events -s "$session" --json > "$work/events" 2> /dev/null &
+"$REXREVIEW_REX" --autostart=false events -s "$session" --json > "$work/events" 2> /dev/null &
 events_pid=$!
 # Rex sends no event before the stream starts. So report states until one
 # arrives.
@@ -188,7 +188,7 @@ start() {
 	shift
 	block=$(rex run -s "$session" --cwd "$dir" --label under-test --shell=none --keep-open --focus=false --json -- \
 		/usr/bin/env PATH="$tools_path" HOME="$work/home" XDG_CONFIG_HOME= REX_CONFIG= WAYLAND_DISPLAY=w \
-		EDITOR= VISUAL= REXDIFF_AGENT= REXDIFF_LOG= REXDIFF_RESUME= REXDIFF_LATEST_URL=http://127.0.0.1:9/none \
+		EDITOR= VISUAL= REXREVIEW_AGENT= REXREVIEW_LOG= REXREVIEW_RESUME= REXREVIEW_LATEST_URL=http://127.0.0.1:9/none \
 		GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_ATTR_NOSYSTEM=1 \
 		GIT_CONFIG_COUNT=2 GIT_CONFIG_KEY_0=maintenance.auto GIT_CONFIG_VALUE_0=false \
 		GIT_CONFIG_KEY_1=gc.auto GIT_CONFIG_VALUE_1=0 \
@@ -196,10 +196,10 @@ start() {
 	# A detached block shows in no app, so no app sets its size.
 	rex api call -s "$session" session.detach_block \
 		"{\"session_id\": \"$session_id\", \"block_id\": \"$block\"}" > /dev/null
-	poll "rexdiff does not start" running
+	poll "rexreview does not start" running
 }
 
-running() { [ "$(rex block call -s "$session" -b "$block" process | jq -r '.child.name // ""')" = rexdiff ]; }
+running() { [ "$(rex block call -s "$session" -b "$block" process | jq -r '.child.name // ""')" = rexreview ]; }
 
 # resize COLS ROWS
 resize() {
@@ -213,7 +213,7 @@ capture() { screen=$(rex capture -s "$session" -b "$block" | tail -n "$rows"); }
 
 # whole reports whether $screen is a whole frame, and says why not in $why.
 whole() {
-	why="rexdiff does not run"
+	why="rexreview does not run"
 	running || return 1
 	why="the screen shows a crash"
 	if printf '%s\n' "$screen" | grep -Eq 'panic:|goroutine [0-9]+ \[|runtime error|fatal error:|DATA RACE'; then return 1; fi
@@ -264,7 +264,7 @@ until_screen() {
 			whole && return 0
 			[ "$(date +%s)" -lt "$end" ] || fail "$why"
 		elif [ "$(date +%s)" -ge "$end" ]; then
-			running || fail "rexdiff stops, and the screen does not pass: $*"
+			running || fail "rexreview stops, and the screen does not pass: $*"
 			fail "the screen does not pass: $*"
 		fi
 		sleep 0.05
@@ -337,12 +337,12 @@ line_of() { at "$1" | cut -d ' ' -f 2; }
 
 # A step number N names section N of .doc/user.md.
 
-step "3. rexdiff opens with the changes and finds the agent"
+step "3. rexreview opens with the changes and finds the agent"
 start "$repo" -config "$config"
 resize 150 30
 wait_for "Changes (5)" "README.md  +1 -1" "send → 1 agent"
-labeled() { rex api call -s "$session" session.list_blocks '{}' | jq -e --arg b "$block" '.blocks[] | select(.block_id == $b and .label == "rexdiff")' > /dev/null; }
-poll "rexdiff does not label its block" labeled
+labeled() { rex api call -s "$session" session.list_blocks '{}' | jq -e --arg b "$block" '.blocks[] | select(.block_id == $b and .label == "rexreview")' > /dev/null; }
+poll "rexreview does not label its block" labeled
 
 step "3. j and k move one line"
 text j
@@ -665,14 +665,14 @@ step "4. t shows the last turn of the agent"
 text t
 wait_for "waiting for the first turn"
 echo WORK > "$work/agent.ctl"
-poll "rexdiff does not start the turn" file_has "$work/log" 'msg="turn start"'
+poll "rexreview does not start the turn" file_has "$work/log" 'msg="turn start"'
 echo "package a" > "$repo/turn.go"
 echo IDLE > "$work/agent.ctl"
 wait_for "Changes (1)" "turn.go"
 text u
 wait_for "Changes (6)"
 
-step "rexdiff reloads when a file changes"
+step "rexreview reloads when a file changes"
 mkdir "$repo/new"
 echo "package c" > "$repo/new/c.go"
 wait_for "Changes (7)" "c.go"

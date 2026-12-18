@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/rednafi/rexdiff/internal/testgit"
+	"github.com/dimasorik/rexreview/internal/testgit"
 )
 
 func TestFilesTab(t *testing.T) {
@@ -201,7 +201,7 @@ func TestLastTurn(t *testing.T) {
 	log := filepath.Join(t.TempDir(), "log")
 	tm := start(t, repo, opts{rex: rex, args: []string{"-log", log}})
 	tm.keys("t")
-	// rexdiff follows agent states only after it has listed the agents once.
+	// rexreview follows agent states only after it has listed the agents once.
 	tm.waitFor("waiting for the first turn", "send → 1 agent")
 	rex.setState(t, "working")
 	waitFile(t, log, "a turn start message", func(s string) bool { return strings.Contains(s, "msg=\"turn start\"") })
@@ -220,7 +220,7 @@ func TestTurnRaced(t *testing.T) {
 	tm.waitFor("waiting for the first turn", "send → 1 agent")
 	testgit.WriteFile(t, repo, "turn.go", "package a\n")
 	rex.setState(t, "working")
-	tm.waitFor("the last turn started before rexdiff could snapshot it")
+	tm.waitFor("the last turn started before rexreview could snapshot it")
 }
 
 func TestPR(t *testing.T) {

@@ -8,7 +8,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	"github.com/rednafi/rexdiff/vcs"
+	"github.com/dimasorik/rexreview/vcs"
 )
 
 const branchTimeout = 5 * time.Second

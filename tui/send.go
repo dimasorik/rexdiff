@@ -10,9 +10,9 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	"github.com/rednafi/rexdiff/internal/clipboard"
-	"github.com/rednafi/rexdiff/internal/xctx"
-	"github.com/rednafi/rexdiff/rex"
+	"github.com/dimasorik/rexreview/internal/clipboard"
+	"github.com/dimasorik/rexreview/internal/xctx"
+	"github.com/dimasorik/rexreview/rex"
 )
 
 // maxSend is in bytes. Rex limits one paste to about 64 KB, so
@@ -24,8 +24,8 @@ func (m *model) fetchAgents(msg agentsMsg) tea.Cmd {
 	msg.gen = m.agentsGen
 	return m.timed(rexTimeout, "agent list", func(ctx context.Context) tea.Msg {
 		agents, err := c.Agents(ctx)
-		isRexdiff := func(a rex.Agent) bool { return a.Status.App == appName }
-		agents = slices.DeleteFunc(agents, isRexdiff)
+		isRexreview := func(a rex.Agent) bool { return a.Status.App == appName }
+		agents = slices.DeleteFunc(agents, isRexreview)
 		msg.agents, msg.err = agents, err
 		return msg
 	})

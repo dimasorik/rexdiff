@@ -12,7 +12,7 @@ import (
 
 	"github.com/charmbracelet/x/vt"
 
-	"github.com/rednafi/rexdiff/internal/testgit"
+	"github.com/dimasorik/rexreview/internal/testgit"
 )
 
 const review = "a.go:4 (removed)\n-\treturn 1\nhi"
@@ -370,7 +370,7 @@ func TestCommentStaleWhileOpen(t *testing.T) {
 	tm.waitFor("enter save")
 	testgit.WriteFile(t, repo, "a.go",
 		"package a\n\nfunc A() int {\n\ty := 3\n\treturn y\n}\n")
-	// Type once rexdiff has seen the change, while the box is open.
+	// Type once rexreview has seen the change, while the box is open.
 	waitFile(t, log, "a watch message with files=true after the key c", func(s string) bool {
 		_, after, _ := strings.Cut(s, "key=c ")
 		return sameLine(after, "msg=watch", "files=true")
@@ -419,7 +419,7 @@ func TestWindowEditor(t *testing.T) {
 func TestNoEditor(t *testing.T) {
 	tm := start(t, newRepo(t), opts{})
 	tm.keys("]", "j", "e")
-	tm.waitFor(`editor failed: no editor: set "editor" in rexdiff.lua, $EDITOR, or git's core.editor`)
+	tm.waitFor(`editor failed: no editor: set "editor" in rexreview.lua, $EDITOR, or git's core.editor`)
 }
 
 func TestCopyHangs(t *testing.T) {

@@ -63,7 +63,7 @@ var (
 	positions     = []position{positionRight, positionBottom, positionLeft, positionTop}
 )
 
-// config holds the rexdiff settings. The toggle action reads rexdiff.lua
+// config holds the rexreview settings. The toggle action reads rexreview.lua
 // next to the Rex init.lua. It passes the settings as JSON in --config.
 type config struct {
 	Layout       Layout       `json:"layout"`

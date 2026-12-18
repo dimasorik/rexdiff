@@ -1,9 +1,9 @@
-// Command rexdiff shows the changes of a coding agent in a Rex pane next
+// Command rexreview shows the changes of a coding agent in a Rex pane next
 // to the agent. You can send comments on changed lines to the agent.
 //
-//	rexdiff [flags] [repo]
-//	rexdiff install
-//	rexdiff uninstall
+//	rexreview [flags] [repo]
+//	rexreview install
+//	rexreview uninstall
 package main
 
 import (
@@ -21,16 +21,16 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/rednafi/rexdiff/internal/proc"
-	"github.com/rednafi/rexdiff/internal/xctx"
-	"github.com/rednafi/rexdiff/rex"
-	"github.com/rednafi/rexdiff/tui"
-	"github.com/rednafi/rexdiff/update"
-	"github.com/rednafi/rexdiff/vcs"
+	"github.com/dimasorik/rexreview/internal/proc"
+	"github.com/dimasorik/rexreview/internal/xctx"
+	"github.com/dimasorik/rexreview/rex"
+	"github.com/dimasorik/rexreview/tui"
+	"github.com/dimasorik/rexreview/update"
+	"github.com/dimasorik/rexreview/vcs"
 )
 
 func main() {
-	// Closing the pane sends SIGHUP. Cancel ctx on these signals so rexdiff
+	// Closing the pane sends SIGHUP. Cancel ctx on these signals so rexreview
 	// can remove its temporary files before it exits.
 	//nolint:forbidigo // main makes the root context
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM, syscall.SIGHUP)
@@ -46,7 +46,7 @@ func main() {
 	case errors.Is(err, errUsage):
 		os.Exit(exitUsage)
 	case err != nil:
-		fmt.Fprintln(os.Stderr, "rexdiff:", err)
+		fmt.Fprintln(os.Stderr, "rexreview:", err)
 		os.Exit(1)
 	}
 }
@@ -65,9 +65,9 @@ func usageError(err error) error {
 	return errUsage
 }
 
-const usage = `usage: rexdiff [flags] [repo]
-       rexdiff install
-       rexdiff uninstall
+const usage = `usage: rexreview [flags] [repo]
+       rexreview install
+       rexreview uninstall
 
 flags:
 `
@@ -123,7 +123,7 @@ func run(ctx context.Context, env, args []string, stdout, stderr io.Writer) erro
 	if binErr == nil && inRex {
 		notice = migrateLua(ctx, env, bin)
 	}
-	installer, _ := update.NewInstaller(env, bin, version) // nil if rexdiff cannot update itself
+	installer, _ := update.NewInstaller(env, bin, version) // nil if rexreview cannot update itself
 	resume, switchTo, err := tui.Run(ctx, tui.Options{
 		Repo:      repo,
 		Rex:       client,
@@ -161,13 +161,13 @@ func restart(env []string, bin string, args []string, resume string, stdout io.W
 	// back and show the cursor.
 	fmt.Fprint(stdout, "\x1b[?1049l\x1b[?25h")
 	if resume == "" {
-		return fmt.Errorf("start rexdiff in %s: %w", args[len(args)-1], err)
+		return fmt.Errorf("start rexreview in %s: %w", args[len(args)-1], err)
 	}
-	return fmt.Errorf("start the new rexdiff (your comments are saved in %s): %w", resume, err)
+	return fmt.Errorf("start the new rexreview (your comments are saved in %s): %w", resume, err)
 }
 
 // resumeEnv is not a flag, so that the user's arguments stay the same.
-const resumeEnv = "REXDIFF_RESUME"
+const resumeEnv = "REXREVIEW_RESUME"
 
 func takeResume(env []string) (path string, rest []string) {
 	path = proc.Getenv(env, resumeEnv)
@@ -193,7 +193,7 @@ type flags struct {
 
 func parseFlags(args, env []string, stderr io.Writer) (flags, error) {
 	var f flags
-	fs := flag.NewFlagSet("rexdiff", flag.ContinueOnError)
+	fs := flag.NewFlagSet("rexreview", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	// The caller validates the layout and scope values.
 	fs.StringVar(&f.layout, "layout", "", "diff layout: unified (top to bottom) or split (side by side)")
@@ -202,9 +202,9 @@ func parseFlags(args, env []string, stderr io.Writer) (flags, error) {
 	// "-wrap=false".
 	wrap := fs.String("wrap", "on", "wrap of long lines: on or off (the key w toggles it)")
 	fs.StringVar(&f.base, "base", "", "base for the branch scope (default: the picked base, else the repo's default branch)")
-	fs.StringVar(&f.agent, "agent", proc.Getenv(env, "REXDIFF_AGENT"), "Rex block (ID or label) of the agent beside this pane")
-	fs.StringVar(&f.logPath, "log", proc.Getenv(env, "REXDIFF_LOG"), "file for a debug log")
-	fs.StringVar(&f.config, "config", "", "settings as JSON (the Rex action gives them from rexdiff.lua)")
+	fs.StringVar(&f.agent, "agent", proc.Getenv(env, "REXREVIEW_AGENT"), "Rex block (ID or label) of the agent beside this pane")
+	fs.StringVar(&f.logPath, "log", proc.Getenv(env, "REXREVIEW_LOG"), "file for a debug log")
+	fs.StringVar(&f.config, "config", "", "settings as JSON (the Rex action gives them from rexreview.lua)")
 	fs.BoolVar(&f.check, "check", false, "settings check only: check -config, then exit")
 	fs.BoolVar(&f.version, "version", false, "version only: print it, then exit")
 	fs.Usage = func() {

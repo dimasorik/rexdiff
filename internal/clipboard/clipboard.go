@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/rednafi/rexdiff/internal/proc"
+	"github.com/dimasorik/rexreview/internal/proc"
 )
 
 // ErrNoTool is returned when no clipboard tool is on PATH.

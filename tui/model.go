@@ -17,13 +17,13 @@ import (
 	tea "charm.land/bubbletea/v2"
 	uv "github.com/charmbracelet/ultraviolet"
 
-	"github.com/rednafi/rexdiff/diff"
-	"github.com/rednafi/rexdiff/internal/termtext"
-	"github.com/rednafi/rexdiff/internal/turn"
-	"github.com/rednafi/rexdiff/internal/xctx"
-	"github.com/rednafi/rexdiff/rex"
-	"github.com/rednafi/rexdiff/update"
-	"github.com/rednafi/rexdiff/vcs"
+	"github.com/dimasorik/rexreview/diff"
+	"github.com/dimasorik/rexreview/internal/termtext"
+	"github.com/dimasorik/rexreview/internal/turn"
+	"github.com/dimasorik/rexreview/internal/xctx"
+	"github.com/dimasorik/rexreview/rex"
+	"github.com/dimasorik/rexreview/update"
+	"github.com/dimasorik/rexreview/vcs"
 )
 
 type tab int
@@ -240,7 +240,7 @@ type model struct {
 	keys   keyMap
 	notice string
 
-	installer   *update.Installer // nil if rexdiff cannot update itself
+	installer   *update.Installer // nil if rexreview cannot update itself
 	release     *update.Release
 	updatePhase updatePhase
 	resumePath  string
@@ -350,7 +350,7 @@ type model struct {
 	agents   map[string]*agentState
 	sends    int
 	lastSent string
-	beside   string // the agent block in the pane beside rexdiff
+	beside   string // the agent block in the pane beside rexreview
 }
 
 func newModel(ctx context.Context, o Options, cfg config) model {

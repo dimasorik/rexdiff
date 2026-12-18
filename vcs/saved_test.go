@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/rednafi/rexdiff/internal/testgit"
+	"github.com/dimasorik/rexreview/internal/testgit"
 )
 
 func TestSavedBase(t *testing.T) {
@@ -34,7 +34,7 @@ func TestSavedBase(t *testing.T) {
 		}
 	}
 	blob := hashObject(t, dir, "--upload-pack=x")
-	testgit.Git(t, dir, "update-ref", "refs/worktree/rexdiff/base-pick", blob)
+	testgit.Git(t, dir, "update-ref", "refs/worktree/rexreview/base-pick", blob)
 	if got := r.SavedBase(ctx); got != "" {
 		t.Errorf("SavedBase of an option = %q, want \"\"", got)
 	}

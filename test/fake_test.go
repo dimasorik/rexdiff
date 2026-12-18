@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/rednafi/rexdiff/internal/testgit"
+	"github.com/dimasorik/rexreview/internal/testgit"
 )
 
 // repoFixture has one commit on main and one on feat, which is checked
@@ -57,7 +57,7 @@ func newRepo(t *testing.T) string {
 	return dir
 }
 
-// fakeRex is a fake rex for the session S, with rexdiff in block:self. If
+// fakeRex is a fake rex for the session S, with rexreview in block:self. If
 // the FIFO gate exists, a paste waits until the test writes to it.
 type fakeRex struct {
 	dir    string
@@ -81,7 +81,7 @@ esac
 `)
 	r.write(t, "session", recorded(t, "session.json"))
 	r.write(t, "process", recorded(t, "process.json", "{{CWD}}", repo))
-	r.addBlock(t, "block:self", "rexdiff")
+	r.addBlock(t, "block:self", "rexreview")
 	r.addAgent(t, "block:pi", "agent", "pi")
 	return r
 }
@@ -178,7 +178,7 @@ func clipboard(t *testing.T) string {
 	return tools(t, map[string]string{"pbcopy": body, "wl-copy": body})
 }
 
-// clipEnv makes rexdiff use the fake wl-copy on Linux too.
+// clipEnv makes rexreview use the fake wl-copy on Linux too.
 var clipEnv = []string{"WAYLAND_DISPLAY=w"}
 
 func lines(s, text string) []string {

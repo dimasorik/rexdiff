@@ -1,4 +1,4 @@
-// Package tui implements the terminal UI of rexdiff.
+// Package tui implements the terminal UI of rexreview.
 package tui
 
 import (
@@ -10,20 +10,20 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	"github.com/rednafi/rexdiff/internal/xctx"
-	"github.com/rednafi/rexdiff/rex"
-	"github.com/rednafi/rexdiff/update"
-	"github.com/rednafi/rexdiff/vcs"
+	"github.com/dimasorik/rexreview/internal/xctx"
+	"github.com/dimasorik/rexreview/rex"
+	"github.com/dimasorik/rexreview/update"
+	"github.com/dimasorik/rexreview/vcs"
 )
 
-// appName is also the label that rexdiff gives its own Rex block.
-const appName = "rexdiff"
+// appName is also the label that rexreview gives its own Rex block.
+const appName = "rexreview"
 
 // Options configure Run.
 type Options struct {
 	Repo *vcs.Repo   // not nil
 	Rex  *rex.Client // nil outside Rex
-	// Config holds the settings as JSON from rexdiff.lua. Empty means
+	// Config holds the settings as JSON from rexreview.lua. Empty means
 	// the defaults.
 	Config string
 	// Layout and Scope override the settings if not empty.
@@ -33,8 +33,8 @@ type Options struct {
 	Wrap   bool
 	Base   string       // empty means the default branch
 	Log    *slog.Logger // nil disables logging
-	Notice string       // shows in the footer until rexdiff quits
-	// Installer is nil if rexdiff cannot update itself.
+	Notice string       // shows in the footer until rexreview quits
+	// Installer is nil if rexreview cannot update itself.
 	Installer *update.Installer
 	// Resume is the state file that Run returned before an update. Run
 	// removes it after it reads it.
@@ -66,7 +66,7 @@ func ValidateConfig(text string) error {
 
 // Run runs the UI until the user quits or ctx is done. After an update,
 // it returns the state file for [Options.Resume]. After the user picks
-// another repository, it returns its root in switchTo, for a new rexdiff
+// another repository, it returns its root in switchTo, for a new rexreview
 // in that repository. In both cases it leaves the alternate screen on and
 // the cursor hidden. If the restart fails, the caller must restore both.
 func Run(ctx context.Context, o Options) (resume, switchTo string, err error) {
@@ -80,7 +80,7 @@ func Run(ctx context.Context, o Options) (resume, switchTo string, err error) {
 	if err != nil {
 		return "", "", err
 	}
-	ctx, cancel := xctx.WithCancel(ctx, "rexdiff")
+	ctx, cancel := xctx.WithCancel(ctx, "rexreview")
 	defer cancel(errQuit)
 
 	m := startModel(ctx, o, cfg)
@@ -104,7 +104,7 @@ func Run(ctx context.Context, o Options) (resume, switchTo string, err error) {
 	wg.Wait()
 	if fm, ok := final.(*model); ok && err == nil {
 		if fm.resumePath != "" || fm.switchTo != "" {
-			// Keep the last frame on screen until the new rexdiff draws,
+			// Keep the last frame on screen until the new rexreview draws,
 			// so that the shell does not appear during the restart.
 			fmt.Print("\x1b[?1049h\x1b[?25l\x1b[H" + fm.View().Content)
 		}

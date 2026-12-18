@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/rednafi/rexdiff/internal/search"
+	"github.com/dimasorik/rexreview/internal/search"
 )
 
 func TestFiles(t *testing.T) {

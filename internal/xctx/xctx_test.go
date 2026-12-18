@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/rednafi/rexdiff/internal/xctx"
+	"github.com/dimasorik/rexreview/internal/xctx"
 )
 
 func TestTimeoutCause(t *testing.T) {

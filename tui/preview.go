@@ -6,7 +6,7 @@ import (
 
 	"charm.land/lipgloss/v2"
 
-	"github.com/rednafi/rexdiff/diff"
+	"github.com/dimasorik/rexreview/diff"
 )
 
 const searchPct = 50

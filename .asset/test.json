@@ -1,11 +1,11 @@
 [
-  { "type": "text", "id": "title", "x": 0, "y": -100, "text": "How rexdiff is tested", "fontSize": 28 },
+  { "type": "text", "id": "title", "x": 0, "y": -100, "text": "How rexreview is tested", "fontSize": 28 },
 
   { "type": "rectangle", "id": "bb", "x": 0, "y": 0, "width": 280, "height": 80,
     "strokeColor": "accent", "backgroundColor": "accent-fill",
     "label": { "text": "black-box tests\ntest/" } },
   { "type": "rectangle", "id": "bin", "x": 0, "y": 160, "width": 280, "height": 80,
-    "label": { "text": "rexdiff binary\nin a pty" } },
+    "label": { "text": "rexreview binary\nin a pty" } },
   { "type": "rectangle", "id": "tui", "x": 0, "y": 320, "width": 280, "height": 80,
     "label": { "text": "tui\nno tests of its own" } },
   { "type": "rectangle", "id": "fakes", "x": -480, "y": 160, "width": 280, "height": 80,

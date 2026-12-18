@@ -11,7 +11,7 @@ import (
 	"github.com/charmbracelet/x/ansi"
 	"github.com/charmbracelet/x/vt"
 
-	"github.com/rednafi/rexdiff/internal/testgit"
+	"github.com/dimasorik/rexreview/internal/testgit"
 )
 
 func TestChanges(t *testing.T) {
@@ -103,7 +103,7 @@ func TestScopes(t *testing.T) {
 // TestSlowCommitPicker checks that the end of a canceled commit list does
 // not open the picker again.
 func TestSlowCommitPicker(t *testing.T) {
-	// The first list blocks until rexdiff stops it. The second list waits
+	// The first list blocks until rexreview stops it. The second list waits
 	// for the FIFO gate and then runs the real git.
 	bin := tools(t, map[string]string{"git": `d="${0%/*}"
 case "$*" in
@@ -133,7 +133,7 @@ PATH=${PATH#*:} exec git "$@"
 	tm.keys("G")
 	tm.waitFor("loading commits…")
 	tm.keys("q", "2")
-	// Let the list end once rexdiff has read G, esc, G, q and 2.
+	// Let the list end once rexreview has read G, esc, G, q and 2.
 	waitFile(t, log, "five keys", func(s string) bool { return strings.Count(s, "msg=key") == 5 })
 	if err := os.WriteFile(gate, nil, 0o600); err != nil {
 		t.Fatal(err)
@@ -163,7 +163,7 @@ PATH=${PATH#*:} exec git "$@"
 	tm.keys("B", "]", "c")
 	tm.waitFor("enter save")
 	tm.typed("hi")
-	// Let the list end once rexdiff has read B, ], c and the text.
+	// Let the list end once rexreview has read B, ], c and the text.
 	waitFile(t, log, "five keys", func(s string) bool { return strings.Count(s, "msg=key") == 5 })
 	if err := os.WriteFile(gate, nil, 0o600); err != nil {
 		t.Fatal(err)

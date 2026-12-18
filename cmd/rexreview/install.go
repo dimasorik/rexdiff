@@ -14,28 +14,28 @@ import (
 	"strings"
 	"time"
 
-	"github.com/rednafi/rexdiff/internal/xctx"
-	"github.com/rednafi/rexdiff/rex"
+	"github.com/dimasorik/rexreview/internal/xctx"
+	"github.com/dimasorik/rexreview/rex"
 )
 
-// init.lua loads rexdiff.lua with the settings. rexdiff.lua loads
-// rexdiff_toggle.lua with the action.
+// init.lua loads rexreview.lua with the settings. rexreview.lua loads
+// rexreview_toggle.lua with the action.
 const (
-	requireLine = `require("rexdiff")`
-	luaFile     = "rexdiff.lua"
-	toggleFile  = "rexdiff_toggle.lua"
+	requireLine = `require("rexreview")`
+	luaFile     = "rexreview.lua"
+	toggleFile  = "rexreview_toggle.lua"
 )
 
-// settingsLua is the content of a new rexdiff.lua. If rexdiff_toggle.lua
+// settingsLua is the content of a new rexreview.lua. If rexreview_toggle.lua
 // fails to load, the rest of the Rex config still works.
 //
-//go:embed rexdiff.lua
+//go:embed rexreview.lua
 var settingsLua string
 
-const loaderMark = "-- rexdiff_toggle.lua has the toggle action"
+const loaderMark = "-- rexreview_toggle.lua has the toggle action"
 
-// v027Mark separates the settings from the code in a 0.2.7 rexdiff.lua.
-const v027Mark = "-- rexdiff code below. Install and upgrades replace it. Do not edit this line."
+// v027Mark separates the settings from the code in a 0.2.7 rexreview.lua.
+const v027Mark = "-- rexreview code below. Install and upgrades replace it. Do not edit this line."
 
 func migrateV027(oldLua string) (s string, ok bool) {
 	above, _, ok := strings.Cut(oldLua, v027Mark)
@@ -46,13 +46,13 @@ func migrateV027(oldLua string) (s string, ok bool) {
 	return strings.TrimRight(above, "\n") + "\n\n" + loaderMark + loader, true
 }
 
-// toggleCode uses the variable BIN for the path of rexdiff.
+// toggleCode uses the variable BIN for the path of rexreview.
 //
-//go:embed rexdiff_toggle.lua
+//go:embed rexreview_toggle.lua
 var toggleCode string
 
 func toggleLua(bin string) string {
-	return "-- rexdiff writes this file. Do not edit it. Your settings are in rexdiff.lua.\n" +
+	return "-- rexreview writes this file. Do not edit it. Your settings are in rexreview.lua.\n" +
 		binLine(bin) + "\n" + toggleCode
 }
 
@@ -86,7 +86,7 @@ func executablePath() (string, error) {
 	}
 	// go run deletes its binary when it exits.
 	if strings.Contains(bin, string(filepath.Separator)+"go-build") {
-		return "", errors.New("install the binary first, for example with go install, then run rexdiff install")
+		return "", errors.New("install the binary first, for example with go install, then run rexreview install")
 	}
 	return bin, nil
 }
@@ -132,13 +132,13 @@ func install(ctx context.Context, env []string, bin string, args []string, stdou
 		fmt.Fprintf(stdout, "added %s to %s\n", requireLine, initPath)
 	}
 	reloadRex(ctx, env, stdout, stderr)
-	fmt.Fprintln(stdout, "press the key of the settings (shift+cmd+r by default), or run \"Toggle rexdiff\" from the command palette, beside an agent")
+	fmt.Fprintln(stdout, "press the key of the settings (shift+cmd+r by default), or run \"Toggle rexreview\" from the command palette, beside an agent")
 	return nil
 }
 
 const migrateReloadTimeout = 10 * time.Second
 
-// migrateLua does nothing if the files run a different rexdiff binary,
+// migrateLua does nothing if the files run a different rexreview binary,
 // such as a development build.
 func migrateLua(ctx context.Context, env []string, bin string) string {
 	settingsPath, togglePath := luaPath(env, luaFile), luaPath(env, toggleFile)
@@ -166,7 +166,7 @@ func migrateLua(ctx context.Context, env []string, bin string) string {
 			return luaFile + " upgrade failed: " + err.Error()
 		}
 	}
-	// migrateLua runs before rexdiff draws its first frame, so the user
+	// migrateLua runs before rexreview draws its first frame, so the user
 	// cannot see or cancel it. Give the reload a deadline.
 	ctx, cancel := xctx.WithTimeout(ctx, migrateReloadTimeout, "rex config reload")
 	defer cancel(nil)
@@ -198,7 +198,7 @@ func isRequireLine(line string) bool {
 }
 
 func parseSub(name string, args, env []string, stderr io.Writer) error {
-	flags := flag.NewFlagSet("rexdiff "+name, flag.ContinueOnError)
+	flags := flag.NewFlagSet("rexreview "+name, flag.ContinueOnError)
 	flags.SetOutput(stderr)
 	if err := flags.Parse(args); err != nil {
 		return usageError(err)
@@ -227,7 +227,7 @@ func uninstall(ctx context.Context, env, args []string, stdout, stderr io.Writer
 			return err
 		}
 	}
-	fmt.Fprintln(stdout, "removed the rexdiff action, its key, and its settings from Rex")
+	fmt.Fprintln(stdout, "removed the rexreview action, its key, and its settings from Rex")
 	reloadRex(ctx, env, stdout, stderr)
 	return nil
 }

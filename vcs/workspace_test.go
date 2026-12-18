@@ -4,8 +4,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/rednafi/rexdiff/internal/testgit"
-	"github.com/rednafi/rexdiff/vcs"
+	"github.com/dimasorik/rexreview/internal/testgit"
+	"github.com/dimasorik/rexreview/vcs"
 )
 
 func TestWorkspace(t *testing.T) {

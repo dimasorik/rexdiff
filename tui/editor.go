@@ -15,8 +15,8 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	"github.com/rednafi/rexdiff/internal/editor"
-	"github.com/rednafi/rexdiff/internal/proc"
+	"github.com/dimasorik/rexreview/internal/editor"
+	"github.com/dimasorik/rexreview/internal/proc"
 )
 
 func (m *model) launchEditor(path string, line int) tea.Cmd {
@@ -189,7 +189,7 @@ func splitWords(command string) []string {
 }
 
 // command drops the cancel of ctx so that the program keeps running when
-// rexdiff exits. Killing an editor can lose the user's edits.
+// rexreview exits. Killing an editor can lose the user's edits.
 func command(ctx context.Context, env []string, name string, args ...string) *exec.Cmd {
 	return proc.Command(context.WithoutCancel(ctx), env, name, args...)
 }

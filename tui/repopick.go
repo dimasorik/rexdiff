@@ -6,7 +6,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	"github.com/rednafi/rexdiff/vcs"
+	"github.com/dimasorik/rexreview/vcs"
 )
 
 type reposMsg struct {
@@ -68,7 +68,7 @@ func (m *model) onRepos(msg reposMsg) {
 	m.openOverlay(ov)
 }
 
-// switchRepo quits so that Run returns root and main starts rexdiff in it.
+// switchRepo quits so that Run returns root and main starts rexreview in it.
 // Comments exist only in memory and name paths of this repository, so a
 // switch with comments would lose them.
 func (m *model) switchRepo(root string) tea.Cmd {

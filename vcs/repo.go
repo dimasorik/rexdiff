@@ -22,8 +22,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/rednafi/rexdiff/internal/proc"
-	"github.com/rednafi/rexdiff/internal/xctx"
+	"github.com/dimasorik/rexreview/internal/proc"
+	"github.com/dimasorik/rexreview/internal/xctx"
 )
 
 const emptyTree = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
@@ -297,7 +297,7 @@ func (r *Repo) privateIndex() ([]string, error) {
 		if r.snapDir != "" {
 			_ = os.RemoveAll(r.snapDir)
 		}
-		dir, err := os.MkdirTemp(proc.Getenv(r.env, "TMPDIR"), "rexdiff-index-*")
+		dir, err := os.MkdirTemp(proc.Getenv(r.env, "TMPDIR"), "rexreview-index-*")
 		if err != nil {
 			return nil, err
 		}

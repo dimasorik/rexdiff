@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/rednafi/rexdiff/internal/tree"
+	"github.com/dimasorik/rexreview/internal/tree"
 )
 
 func changed(paths ...string) []tree.Entry {

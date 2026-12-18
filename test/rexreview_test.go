@@ -1,4 +1,4 @@
-// Package test runs the rexdiff binary in a terminal emulator, as a user
+// Package test runs the rexreview binary in a terminal emulator, as a user
 // does. Rex and the other tools are fake scripts on PATH. git is real.
 package test
 
@@ -22,7 +22,7 @@ import (
 	"github.com/charmbracelet/x/vt"
 	"github.com/creack/pty"
 
-	"github.com/rednafi/rexdiff/internal/testgit"
+	"github.com/dimasorik/rexreview/internal/testgit"
 )
 
 var buildDev = sync.OnceValues(func() (string, error) {
@@ -42,12 +42,12 @@ func binary(t *testing.T) string {
 // build uses -race when the tests do. -buildvcs=false stops a build with
 // an empty version from taking a version from git tags.
 func build(ctx context.Context, dir, version string) (string, error) {
-	bin := filepath.Join(dir, "rexdiff")
+	bin := filepath.Join(dir, "rexreview")
 	args := []string{"build", "-buildvcs=false", "-o", bin, "-ldflags", "-X main.version=" + version}
 	if raceOn {
 		args = append(args, "-race")
 	}
-	cmd := exec.CommandContext(ctx, "go", append(args, "../cmd/rexdiff")...)
+	cmd := exec.CommandContext(ctx, "go", append(args, "../cmd/rexreview")...)
 	if out, err := cmd.CombinedOutput(); err != nil {
 		return "", fmt.Errorf("go build: %w\n%s", err, out)
 	}
@@ -56,7 +56,7 @@ func build(ctx context.Context, dir, version string) (string, error) {
 
 var userEnv = []string{
 	"REX_SESSION", "REX_BLOCK", "REX_BIN_DIR", "REX_CONFIG",
-	"REXDIFF_AGENT", "REXDIFF_LOG", "REXDIFF_RESUME", "EDITOR", "VISUAL",
+	"REXREVIEW_AGENT", "REXREVIEW_LOG", "REXREVIEW_RESUME", "EDITOR", "VISUAL",
 }
 
 func cleanEnv() []string {
@@ -73,7 +73,7 @@ type opts struct {
 	bin    string   // "" means the one from binary
 	width  uint16   // 0 means 160
 	height uint16   // 0 means 40
-	rex    *fakeRex // nil runs rexdiff outside Rex
+	rex    *fakeRex // nil runs rexreview outside Rex
 	path   string
 	env    []string
 }
@@ -101,7 +101,7 @@ func start(t *testing.T, repo string, o opts) *term {
 	}
 	cmd := exec.CommandContext(t.Context(), bin, append(o.args, repo)...)
 	cmd.Dir = repo
-	// SIGTERM, unlike a kill, lets rexdiff remove its files.
+	// SIGTERM, unlike a kill, lets rexreview remove its files.
 	cmd.Cancel = func() error { return cmd.Process.Signal(syscall.SIGTERM) }
 	cmd.WaitDelay = 2 * time.Second
 	var dirs []string
@@ -154,7 +154,7 @@ func start(t *testing.T, repo string, o opts) *term {
 		_, _ = io.Copy(f, tm.emu)
 	}()
 	t.Cleanup(func() {
-		_ = tm.wait() // t.Context is done by now, so cmd.Cancel stops rexdiff
+		_ = tm.wait() // t.Context is done by now, so cmd.Cancel stops rexreview
 		_ = f.Close()
 		<-tm.done
 		// Close the input pipe, not the emulator, to end the copy. Closing
@@ -166,7 +166,7 @@ func start(t *testing.T, repo string, o opts) *term {
 	return tm
 }
 
-// resize clears the screen, so what shows next is what rexdiff draws at
+// resize clears the screen, so what shows next is what rexreview draws at
 // the new size.
 func (tm *term) resize(w, h int) {
 	tm.t.Helper()
@@ -340,7 +340,7 @@ func (tm *term) waitUntil(ok func(string) bool, what string) string {
 			if s = tm.screen(); ok(s) {
 				return s
 			}
-			tm.t.Fatalf("rexdiff stops, and the screen does not %s. It shows:\n%s", what, s)
+			tm.t.Fatalf("rexreview stops, and the screen does not %s. It shows:\n%s", what, s)
 		case <-timeout.C:
 			tm.t.Fatalf("the screen does not %s. It shows:\n%s", what, s)
 		}
@@ -382,7 +382,7 @@ func (tm *term) exited() error {
 	case err := <-errc:
 		return err
 	case <-time.After(waitTime):
-		tm.t.Fatalf("rexdiff does not exit. The screen shows:\n%s", tm.screen())
+		tm.t.Fatalf("rexreview does not exit. The screen shows:\n%s", tm.screen())
 		return nil
 	}
 }

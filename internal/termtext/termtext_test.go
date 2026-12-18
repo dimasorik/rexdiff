@@ -3,7 +3,7 @@ package termtext_test
 import (
 	"testing"
 
-	"github.com/rednafi/rexdiff/internal/termtext"
+	"github.com/dimasorik/rexreview/internal/termtext"
 )
 
 func TestQuote(t *testing.T) {

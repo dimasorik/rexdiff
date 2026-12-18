@@ -19,7 +19,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/rednafi/rexdiff/internal/proc"
+	"github.com/dimasorik/rexreview/internal/proc"
 )
 
 // Client runs rex commands in one Rex session.

@@ -34,9 +34,9 @@ import (
 	"github.com/charmbracelet/x/ansi"
 	"github.com/dlclark/regexp2/v2"
 
-	"github.com/rednafi/rexdiff/internal/testgit"
-	"github.com/rednafi/rexdiff/internal/xctx"
-	"github.com/rednafi/rexdiff/vcs"
+	"github.com/dimasorik/rexreview/internal/testgit"
+	"github.com/dimasorik/rexreview/internal/xctx"
+	"github.com/dimasorik/rexreview/vcs"
 )
 
 func TestMain(m *testing.M) {
@@ -644,7 +644,7 @@ func parseKey(s string) tea.Key {
 	return k
 }
 
-// mutate changes the repository while rexdiff runs. It ignores git
+// mutate changes the repository while rexreview runs. It ignores git
 // errors, because a lock can be held.
 func (s *sim) mutate(a action) {
 	r := rand.New(rand.NewPCG(uint64(a.n), 7)) //nolint:gosec // a test needs a seed, not security

@@ -1,5 +1,5 @@
--- rexdiff writes this code under the line that sets BIN, the path of
--- rexdiff.
+-- rexreview writes this code under the line that sets BIN, the path of
+-- rexreview.
 
 local PLACEMENTS = { split = true, zoomed = true, tab = true, overlay = true }
 local DIRECTIONS = { right = "horizontal", down = "vertical" }
@@ -17,9 +17,9 @@ end
 
 -- Rex keeps the status after its program stops. Thus the block counts
 -- only while the process that reported the status is in the foreground.
-local function runs_rexdiff(id)
+local function runs_rexreview(id)
   for _, r in ipairs(call("program_status", id).records or {}) do
-    if r.app == "rexdiff" and r.owner then
+    if r.app == "rexreview" and r.owner then
       local fg = call("process", id).foreground
       return fg ~= nil and fg.pid == r.owner.pid
     end
@@ -30,14 +30,14 @@ end
 local function reviewers()
   local ids = {}
   for _, b in ipairs(must(rex.session.list_blocks{}).blocks or {}) do
-    if b.creator_name == TERM and runs_rexdiff(b.block_id) then
+    if b.creator_name == TERM and runs_rexreview(b.block_id) then
       table.insert(ids, b.block_id)
     end
   end
   return ids
 end
 
--- If rexdiff stops at once in a new pane, the pane closes and the user
+-- If rexreview stops at once in a new pane, the pane closes and the user
 -- does not see the error.
 local function check(config)
   local r, err = rex.exec({ BIN, "--check", "--config", config })
@@ -45,21 +45,21 @@ local function check(config)
   if not r.ok then error((r.stderr:gsub("%s+$", "")), 0) end
 end
 
--- The rex package of rexdiff finds the cwd the same way. The shell flavor
--- gives rexdiff the login environment, such as EDITOR.
-local function open_rexdiff(ctx, placement, direction, config)
+-- The rex package of rexreview finds the cwd the same way. The shell flavor
+-- gives rexreview the login environment, such as EDITOR.
+local function open_rexreview(ctx, placement, direction, config)
   local p = call("process", ctx.block_id)
   local cwd = (p.foreground or {}).cwd or (p.child or {}).cwd
   local node = rex.layout.block{
     flavor = TERM .. ".shell",
-    label = "rexdiff",
+    label = "rexreview",
     options = {
       command = { BIN, "--agent", ctx.block_id, "--config", config },
       cwd = cwd,
     },
   }
   if placement == "tab" then
-    return must(rex.session.new_window{ window_label = "rexdiff", layout = node })
+    return must(rex.session.new_window{ window_label = "rexreview", layout = node })
   elseif placement == "overlay" then
     return must(rex.session.new_layer{
       bounds = { 0.04, 0.04, 0.92, 0.92 },
@@ -98,10 +98,10 @@ return function(settings)
   local config, encode_err = rex.json.encode(opts)
 
   rex.action{
-    name = "rexdiff_toggle",
-    title = "Toggle rexdiff",
+    name = "rexreview_toggle",
+    title = "Toggle rexreview",
     description = "Review the agent's changes beside it and send comments back",
-    category = "rexdiff",
+    category = "rexreview",
     keywords = "diff review git comments agent",
     args = { placement = "string?" },
     run = function(ctx, args)
@@ -114,7 +114,7 @@ return function(settings)
       if #open == 0 then
         if config == nil then error("config: " .. encode_err, 0) end
         check(config)
-        return open_rexdiff(ctx, placement, direction, config)
+        return open_rexreview(ctx, placement, direction, config)
       end
       for _, id in ipairs(open) do
         must(rex.call("block.close", { session_id = ctx.session_id, block_id = id }))
@@ -122,5 +122,5 @@ return function(settings)
       return { closed = open }
     end,
   }
-  if key then rex.bind(key, "rexdiff_toggle") end
+  if key then rex.bind(key, "rexreview_toggle") end
 end

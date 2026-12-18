@@ -341,7 +341,7 @@ var keyActions = []keyAction{
 	},
 	{
 		name: "update",
-		keys: []string{"U"}, helpKey: "U", help: "update rexdiff",
+		keys: []string{"U"}, helpKey: "U", help: "update rexreview",
 		field:  func(k *keyMap) *key.Binding { return &k.Update },
 		handle: (*model).onUpdate,
 		fixed:  true,

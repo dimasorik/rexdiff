@@ -7,11 +7,11 @@ import (
 	"slices"
 	"time"
 
-	"github.com/rednafi/rexdiff/diff"
-	"github.com/rednafi/rexdiff/internal/proc"
+	"github.com/dimasorik/rexreview/diff"
+	"github.com/dimasorik/rexreview/internal/proc"
 )
 
-// After an update, rexdiff restarts in the same terminal. The old process
+// After an update, rexreview restarts in the same terminal. The old process
 // saves its state to a file, and the new process reads it.
 
 type resumeState struct {
@@ -117,7 +117,7 @@ func (m *model) saveResume() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	f, err := os.CreateTemp(proc.Getenv(m.env, "TMPDIR"), "rexdiff-state-*.json")
+	f, err := os.CreateTemp(proc.Getenv(m.env, "TMPDIR"), "rexreview-state-*.json")
 	if err != nil {
 		return "", err
 	}

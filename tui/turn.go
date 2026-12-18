@@ -8,7 +8,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	"github.com/rednafi/rexdiff/rex"
+	"github.com/dimasorik/rexreview/rex"
 )
 
 type member struct {
@@ -129,7 +129,7 @@ func (m *model) observeTurn() tea.Cmd {
 
 func (m *model) turnWaitNote() string {
 	if m.turnRaced {
-		return "the last turn started before rexdiff could snapshot it"
+		return "the last turn started before rexreview could snapshot it"
 	}
 	if m.agentInRepo != nil && !*m.agentInRepo {
 		return "no agent works here"

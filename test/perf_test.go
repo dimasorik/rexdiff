@@ -1,10 +1,10 @@
 package test
 
-// These tests measure rexdiff on large repos in REXDIFF_PERF. They run only
-// if it is set. REXDIFF_PERF_OUT gets "repo<TAB>scenario<TAB>value" lines.
-// REXDIFF_PERF_BIN names another rexdiff binary to measure.
+// These tests measure rexreview on large repos in REXREVIEW_PERF. They run only
+// if it is set. REXREVIEW_PERF_OUT gets "repo<TAB>scenario<TAB>value" lines.
+// REXREVIEW_PERF_BIN names another rexreview binary to measure.
 //
-//	REXDIFF_PERF=/tmp/rexdiff-perf REXDIFF_PERF_OUT=/tmp/perf.tsv \
+//	REXREVIEW_PERF=/tmp/rexreview-perf REXREVIEW_PERF_OUT=/tmp/perf.tsv \
 //	    go test ./test -run TestPerf -count=1 -v -timeout 60m
 //
 // A time runs from the input to the last screen change before quietDelay
@@ -25,7 +25,7 @@ import (
 
 	"github.com/charmbracelet/x/vt"
 
-	"github.com/rednafi/rexdiff/internal/testgit"
+	"github.com/dimasorik/rexreview/internal/testgit"
 )
 
 const quietDelay = 1200 * time.Millisecond
@@ -39,9 +39,9 @@ var perfOut struct {
 
 func perfRepo(t *testing.T, name string) string {
 	t.Helper()
-	dir := os.Getenv("REXDIFF_PERF")
+	dir := os.Getenv("REXREVIEW_PERF")
 	if dir == "" {
-		t.Skip("REXDIFF_PERF is not set")
+		t.Skip("REXREVIEW_PERF is not set")
 	}
 	if raceOn {
 		t.Skip("the race detector makes the times wrong")
@@ -275,7 +275,7 @@ func recordTime(t *testing.T, repo, scenario string, d time.Duration) {
 func record(t *testing.T, repo, scenario string, v float64) {
 	t.Helper()
 	t.Logf("PERF %-12s %-36s %10.1f", repo, scenario, v)
-	path := os.Getenv("REXDIFF_PERF_OUT")
+	path := os.Getenv("REXREVIEW_PERF_OUT")
 	if path == "" {
 		return
 	}
@@ -325,7 +325,7 @@ func (tm *term) settleFrom(since time.Time, prev string, first time.Duration, ig
 		case <-q.C:
 			return last, tm.screen()
 		case <-tm.done:
-			tm.t.Fatalf("rexdiff stops. The screen shows:\n%s", tm.screen())
+			tm.t.Fatalf("rexreview stops. The screen shows:\n%s", tm.screen())
 		case <-limit.C:
 			tm.t.Fatalf("the screen does not settle. It shows:\n%s", tm.screen())
 		}
@@ -392,14 +392,14 @@ type perfRun struct {
 func startPerf(t *testing.T, name, repo string, o opts) *perfRun {
 	t.Helper()
 	o.width, o.height = 200, 50
-	o.bin = os.Getenv("REXDIFF_PERF_BIN")
+	o.bin = os.Getenv("REXREVIEW_PERF_BIN")
 	if o.bin == "" {
 		o.bin = binary(t) // build before the clock starts
 	}
 	t0 := time.Now()
 	tm := start(t, repo, o) // start waits for the first frame
 	recordTime(t, name, "first screen", time.Since(t0))
-	// The first screen can appear while rexdiff is still busy. Its response
+	// The first screen can appear while rexreview is still busy. Its response
 	// to a key shows when it is ready.
 	prev := tm.screen()
 	tm.drain()
@@ -413,14 +413,14 @@ func startPerf(t *testing.T, name, repo string, o opts) *perfRun {
 
 func pid(t *testing.T) string {
 	t.Helper()
-	out, err := exec.CommandContext(t.Context(), "pgrep", "-P", strconv.Itoa(os.Getpid()), "rexdiff").Output()
+	out, err := exec.CommandContext(t.Context(), "pgrep", "-P", strconv.Itoa(os.Getpid()), "rexreview").Output()
 	if err != nil {
 		t.Fatalf("pgrep: %v", err)
 	}
 	return strings.Fields(string(out))[0]
 }
 
-// usage returns the RSS of rexdiff in MB and its CPU time in seconds.
+// usage returns the RSS of rexreview in MB and its CPU time in seconds.
 func usage(t *testing.T) (rssMB, cpu float64) {
 	t.Helper()
 	out, err := exec.CommandContext(t.Context(), "ps", "-o", "rss=,time=", "-p", pid(t)).Output()

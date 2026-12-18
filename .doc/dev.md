@@ -12,11 +12,11 @@ go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
 ./dev.sh
 ```
 
-This builds rexdiff and opens it beside an "agent" pane in the Rex session
-`rexreview-test`. Run it again after each change. The log is in `/tmp/rexdiff.log`. Set
-`REXDIFF_DEMO` to show another repository.
+This builds rexreview and opens it beside an "agent" pane in the Rex session
+`rexreview-test`. Run it again after each change. The log is in `/tmp/rexreview.log`. Set
+`REXREVIEW_DEMO` to show another repository.
 
-Outside Rex, `go run ./cmd/rexdiff` works in any git repository, but cannot send.
+Outside Rex, `go run ./cmd/rexreview` works in any git repository, but cannot send.
 
 ## Check
 
@@ -32,19 +32,17 @@ go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./...
 To run the tests against a real Rex too:
 
 ```sh
-REXDIFF_REX=$(which rex) go test ./test/
-REXDIFF_REX=$(which rex) test/e2e.sh
+REXREVIEW_REX=$(which rex) go test ./test/
+REXREVIEW_REX=$(which rex) test/e2e.sh
 ```
 
 `test/e2e.sh` also needs jq.
 
-## Release
+## Upstream
 
-```sh
-gh release create vX.Y.Z
-```
-
-GitHub Actions runs the tests again, builds the binaries, and updates the Homebrew cask.
+rexreview is a fork of [rexdiff](https://github.com/rednafi/rexdiff). To take its
+fixes, run `git fetch upstream && git merge upstream/master`, then rename `rexdiff` to
+`rexreview` in what the merge brings.
 
 ## Rules
 

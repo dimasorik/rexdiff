@@ -15,9 +15,9 @@ import (
 	"github.com/charmbracelet/x/ansi"
 	"github.com/yuin/goldmark/util"
 
-	"github.com/rednafi/rexdiff/diff"
-	"github.com/rednafi/rexdiff/internal/termtext"
-	"github.com/rednafi/rexdiff/vcs"
+	"github.com/dimasorik/rexreview/diff"
+	"github.com/dimasorik/rexreview/internal/termtext"
+	"github.com/dimasorik/rexreview/vcs"
 )
 
 // markdownRenderer caches the last renderer, because creating one is
@@ -143,7 +143,7 @@ func (m *model) renderBlocks(r *glamour.TermRenderer, srcs []string) [][]string 
 	return out
 }
 
-// Limits on the Markdown that rexdiff renders. Glamour time and memory
+// Limits on the Markdown that rexreview renders. Glamour time and memory
 // grow with markdownWork, and one slow render blocks the screen. A file
 // past a file limit shows as its source diff. A block past a block limit
 // shows as source. Glamour is very slow when the indent is wider than the
