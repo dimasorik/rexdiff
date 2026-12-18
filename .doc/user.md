@@ -5,12 +5,15 @@ on lines and send the comments to the agent.
 
 ## 1. Install
 
-You need Go at the version in `go.mod`.
-
 ```sh
-go install github.com/dimasorik/rexreview/cmd/rexreview@latest
+brew tap dimasorik/rexreview https://github.com/dimasorik/rexreview
+brew trust dimasorik/rexreview
+brew install --cask rexreview
 rexreview install
 ```
+
+With Go, use `go install github.com/dimasorik/rexreview/cmd/rexreview@latest`, then run
+`rexreview install`.
 
 If rexdiff is installed too, run `rexdiff uninstall` first: both use Shift+Cmd+R.
 

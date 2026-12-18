@@ -1,0 +1,55 @@
+version: 2
+
+project_name: rexreview
+
+builds:
+  - main: ./cmd/rexreview
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X main.version={{ .Version }}
+    goos: [darwin]
+    goarch: [arm64, amd64]
+
+archives:
+  - formats: [tar.gz]
+    name_template: "{{ .ProjectName }}-v{{ .Version }}-{{ .Os }}-{{ .Arch }}"
+
+checksum:
+  name_template: sha256sums.txt
+
+changelog:
+  use: github
+
+# Add the files to the published GitHub release and keep its notes.
+release:
+  mode: keep-existing
+
+# The release workflow gives GITHUB_TOKEN write access for Casks/rexreview.rb.
+homebrew_casks:
+  - repository:
+      owner: dimasorik
+      name: rexreview
+      branch: master
+    directory: Casks
+    homepage: https://github.com/dimasorik/rexreview
+    description: Review the changes of a coding agent in Rex
+    commit_author:
+      name: dimasorik
+      email: 3907779+dimasorik@users.noreply.github.com
+    commit_msg_template: "Casks: rexreview {{ .Tag }}"
+    # Brew runs cask steps in a sandbox, with a fake HOME. So the cask
+    # cannot add the Rex action. The caveat tells the user to do it.
+    caveats: |
+      Add the rexreview action to Rex:
+        rexreview install
+      Before brew uninstall rexreview, remove it:
+        rexreview uninstall
+    # The binary is not notarized. Without this, Gatekeeper blocks the
+    # first run.
+    hooks:
+      post:
+        install_steps: |
+          run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/rexreview"]

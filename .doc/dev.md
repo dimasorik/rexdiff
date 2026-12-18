@@ -38,6 +38,14 @@ REXREVIEW_REX=$(which rex) test/e2e.sh
 
 `test/e2e.sh` also needs jq.
 
+## Release
+
+```sh
+gh release create vX.Y.Z
+```
+
+GitHub Actions runs the tests again, builds the binaries, and updates the Homebrew cask.
+
 ## Upstream
 
 rexreview is a fork of [rexdiff](https://github.com/rednafi/rexdiff). To take its
