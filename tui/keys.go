@@ -608,3 +608,39 @@ func firstKey(b key.Binding) string {
 	}
 	return ks[0]
 }
+
+// latinKeys maps a letter of the Ukrainian or Russian layout to the US key
+// in the same place, so the keys work without a switch to English.
+//
+// shortcut: Cyrillic layouts only; read tea.Key.BaseCode (kitty keyboard
+// protocol) if other layouts need it.
+var latinKeys = func() map[rune]rune {
+	m := map[rune]rune{}
+	add := func(from, to string) {
+		f, t := []rune(from), []rune(to)
+		if len(f) != len(t) {
+			panic("latinKeys: the rows differ in length")
+		}
+		for i := range f {
+			m[f[i]] = t[i]
+		}
+	}
+	add("йцукенгшщзхїъфіывапролджєэячсмитьбюґё", "qwertyuiop[]]assdfghjkl;''zxcvbnm,.``")
+	add("ЙЦУКЕНГШЩЗХЇЪФІЫВАПРОЛДЖЄЭЯЧСМИТЬБЮҐЁ", `QWERTYUIOP{}}ASSDFGHJKL:""ZXCVBNM<>~~`)
+	return m
+}()
+
+func latinKey(msg tea.KeyPressMsg) tea.KeyPressMsg {
+	if r, ok := latinKeys[msg.Code]; ok {
+		msg.Code = r
+	}
+	if r, ok := latinKeys[msg.ShiftedCode]; ok {
+		msg.ShiftedCode = r
+	}
+	if t := []rune(msg.Text); len(t) == 1 {
+		if r, ok := latinKeys[t[0]]; ok {
+			msg.Text = string(r)
+		}
+	}
+	return msg
+}

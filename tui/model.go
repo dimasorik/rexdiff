@@ -714,6 +714,9 @@ func (m *model) followCursor() {
 
 func (m *model) onKey(msg tea.KeyPressMsg) tea.Cmd {
 	m.log.Debug("key", "key", m.loggedKey(msg), "mode", m.mode, "scope", m.scope)
+	if !m.typing() {
+		msg = latinKey(msg)
+	}
 	// Keys other than ], [ or Esc cancel a pending jump to another file.
 	// Keys in the quit prompt do not.
 	inQuit := m.overlay != nil && m.overlay.kind == overlayQuit
@@ -732,11 +735,15 @@ func (m *model) onKey(msg tea.KeyPressMsg) tea.Cmd {
 	return m.updateNormal(msg)
 }
 
+// typing reports whether keys go into a text input.
+func (m *model) typing() bool {
+	return m.mode == modeComment || m.mode == modeFind ||
+		m.mode == modeOverlay && m.overlay != nil && m.overlay.hasInput()
+}
+
 // loggedKey hides typed text from the debug log.
 func (m *model) loggedKey(msg tea.KeyPressMsg) string {
-	typing := m.mode == modeComment || m.mode == modeFind ||
-		m.mode == modeOverlay && m.overlay != nil && m.overlay.hasInput()
-	if typing && msg.Text != "" {
+	if m.typing() && msg.Text != "" {
 		return "text"
 	}
 	return msg.String()

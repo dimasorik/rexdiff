@@ -563,3 +563,16 @@ func TestSendLong(t *testing.T) {
 		t.Errorf("the review was pasted in %d parts, want at least 4", parts)
 	}
 }
+
+// TestCyrillicKeys checks that keys work on a Ukrainian layout, where the
+// key of c types с, and that the comment box still takes Cyrillic text.
+func TestCyrillicKeys(t *testing.T) {
+	tm := start(t, newRepo(t), opts{})
+	tm.waitFor("M a.go")
+	tm.keys("]", "с") // Cyrillic с, on the key of c
+	tm.typed("привіт")
+	tm.keys("enter")
+	tm.waitFor("💬 привіт", "comment added")
+	tm.keys("д") // д, on the key of l: list comments
+	tm.waitFor("Comments (1)")
+}
