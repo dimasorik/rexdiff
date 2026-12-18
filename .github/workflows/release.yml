@@ -12,7 +12,9 @@ permissions:
 jobs:
   # CI runs only on branches, so a release runs the tests again.
   test:
-    runs-on: macos-latest
+    # macOS arm64 runners are short, and GitHub cancels a job that waits 15
+    # minutes for one. Intel runners have room. rexreview builds for both.
+    runs-on: macos-15-intel
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
