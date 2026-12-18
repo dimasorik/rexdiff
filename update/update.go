@@ -181,7 +181,8 @@ func (in *Installer) verifyVersion(ctx context.Context, bin, tag string) error {
 func (in *Installer) run(ctx context.Context, env []string, name string, args ...string) ([]byte, error) {
 	cmd := proc.Command(ctx, slices.Concat(in.env, env), name, args...)
 	out, err := cmd.CombinedOutput()
-	if err == nil {
+	// ErrWaitDelay means the program exited 0 but its output was slow to drain, as on a busy machine.
+	if err == nil || errors.Is(err, exec.ErrWaitDelay) {
 		return out, nil
 	}
 	if ctx.Err() != nil || errors.Is(err, exec.ErrNotFound) {
