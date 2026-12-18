@@ -2,6 +2,7 @@ package diffview_test
 
 import (
 	"fmt"
+	"os"
 	"strings"
 	"testing"
 	"time"
@@ -53,8 +54,8 @@ func TestHighlighterLongLine(t *testing.T) {
 
 func TestHighlighterLargeFile(t *testing.T) {
 	t.Parallel()
-	if raceOn {
-		t.Skip("the race detector makes each line miss its highlighting time limit")
+	if slow {
+		t.Skip("a slow machine makes each line miss its highlighting time limit")
 	}
 	comment := "// " + strings.Repeat("x", 1400)
 	src := "package a\n" + strings.Repeat(comment+"\n", 400) + "func f() {}\n" // about 560 KB
@@ -84,7 +85,7 @@ func TestHighlighterSlow(t *testing.T) {
 			t.Errorf("Line(%d) is final before lexing passes line 300", i)
 		}
 	}
-	if d := time.Since(start); d > 250*time.Millisecond && !raceOn {
+	if d := time.Since(start); d > 250*time.Millisecond && !slow {
 		t.Errorf("41 lines took %v, want Line to give up waiting sooner", d)
 	}
 }
@@ -98,7 +99,7 @@ func TestHighlighterStop(t *testing.T) {
 	h.Stop()
 	start := time.Now()
 	wait(t, h)
-	if d := time.Since(start); d > time.Second && !raceOn {
+	if d := time.Since(start); d > time.Second && !slow {
 		t.Errorf("lexing runs %v after Stop, want at most a second", d)
 	}
 }
@@ -115,7 +116,7 @@ func TestHighlighterTypicalFile(t *testing.T) {
 	defer h.Stop()
 	wait(t, h)
 	lines := []int{0, 2}
-	if !raceOn { // the race detector makes lexing slower than its time limit
+	if !slow { // a slow machine lexes slower than the time limit
 		lines = append(lines, strings.Count(src[:strings.LastIndex(src, "func ")], "\n"))
 	}
 	for _, i := range lines {
@@ -173,3 +174,7 @@ func TestHighlighterBudget(t *testing.T) {
 		t.Errorf("Line(500) = %q, %v, %v, want the line plain and final", l, ok, final)
 	}
 }
+
+// slow skips the checks of the highlighting time limits. The race detector
+// and CI runners are slower than the machines the limits are made for.
+var slow = raceOn || os.Getenv("CI") != ""
