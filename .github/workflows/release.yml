@@ -35,9 +35,11 @@ jobs:
     needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    # GoReleaser pushes Casks/rexreview.rb to master.
+    # GoReleaser pushes a branch with Casks/rexreview.rb and opens a pull
+    # request for it.
     permissions:
       contents: write
+      pull-requests: write
     steps:
       - uses: actions/checkout@v7
         with:
