@@ -1,0 +1,37 @@
+name: Bug report
+description: Something in rexreview does not work as it should.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what you saw instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open rexreview beside an agent in a repository with ...
+        2. Press ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: rexreview version
+      description: The output of `rexreview -version`.
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: macOS, Rex version and keyboard layout
+  - type: textarea
+    id: log
+    attributes:
+      label: Debug log
+      description: Run with `-log /tmp/rexreview.log` and paste the relevant part. It names files and agents, so remove what is private.
+      render: text

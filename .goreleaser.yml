@@ -27,12 +27,19 @@ changelog:
 release:
   mode: keep-existing
 
-# The release workflow gives GITHUB_TOKEN write access for Casks/rexreview.rb.
+# master accepts only pull requests. So each release opens one for
+# Casks/rexreview.rb, and brew sees the new version once it is merged.
 homebrew_casks:
   - repository:
       owner: dimasorik
       name: rexreview
-      branch: master
+      branch: "{{ .ProjectName }}-{{ .Version }}"
+      pull_request:
+        enabled: true
+        base:
+          owner: dimasorik
+          name: rexreview
+          branch: master
     directory: Casks
     homepage: https://github.com/dimasorik/rexreview
     description: Review the changes of a coding agent in Rex
