@@ -24,7 +24,11 @@ jobs:
       - run: go vet ./...
       # The tests in test/ time a real rexreview. Beside the other packages
       # under -race, they get too little CPU and time out. So run them alone.
-      - run: go test -race -count=1 $(go list ./... | grep -v '/test$')
+      - run: go test -race -count=1 $(go list ./... | grep -v -e '/test$' -e '/diff$')
+      # chroma gives each regexp match 250 ms of wall time. Under -race,
+      # beside other packages and many parallel tests, a match can wait
+      # longer, and a line gets other colors. So run diff alone.
+      - run: go test -race -count=1 -parallel 2 ./diff
       - run: go test -race -count=1 ./test
 
   release:
